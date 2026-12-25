@@ -1,0 +1,12 @@
+;       - This is consistent with previous composites
+;
+; Legend
+;   time  [Julian Days]
+;   TSI   composite TSI [W m^-2]
+;   dTSI  uncertainty (1-sigma) [W m^-2]
+;
+;     time       TSI      dTSI
+   2443829  1361.571     0.235
+   2443830  1361.291     0.237
+   2443831  1361.170     0.236
+   2443832  1361.499     0.236

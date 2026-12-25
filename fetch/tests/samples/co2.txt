@@ -1,0 +1,7 @@
+# Maunakea Observatories, approximately 21 miles north of the Mauna Loa Observatory.
+# 
+#            decimal       monthly    de-season  #days  st.dev  unc. of
+#             date         average     alized          of days  mon mean
+ 1958    3   1958.2027      315.71      314.44     -1   -9.99   -0.99
+ 1958    4   1958.2877      317.45      315.16     -1   -9.99   -0.99
+ 1958    5   1958.3699      317.51      314.69     -1   -9.99   -0.99

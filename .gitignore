@@ -4,3 +4,4 @@ dist/
 .astro/
 .claude/settings.local.json
 .DS_Store
+__pycache__/

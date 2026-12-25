@@ -1,0 +1,4 @@
+year,month,anomaly,total_uncertainty,uncorrelated_uncertainty,correlated_uncertainty,bias_uncertainty,coverage_uncertainty,lower_bound_95pct_bias_uncertainty_range,upper_bound_95pct_bias_uncertainty_range
+1850,1,-0.332884,0.137691,0.031029,0.096223,0.033972,0.087080,-0.403148,-0.281405
+1850,2,-0.325419,0.136882,0.031764,0.091984,0.034442,0.089891,-0.396758,-0.273219
+1850,3,-0.562042,0.147896,0.035444,0.097653,0.032843,0.100011,-0.630219,-0.512555

@@ -118,8 +118,9 @@ old tags. The app and the References page both use it.
 
 A Python cron job, standard library only, writes:
 
-- `/datasets/catalogue.json`: the above, plus each dataset's span, last update
-  and status (live, late, or retired: published but no longer updated).
+- `/datasets/catalogue.json`: the above, plus each dataset's span, when it was
+  last fetched and last changed, and its status: live, late, retired (published
+  but no longer updated) or unavailable (never fetched successfully).
 - `/datasets/<id>.json`: the axis and values.
 
 These sit in their own directory on the server, outside the site's, because
@@ -131,6 +132,9 @@ Rules for the fetcher:
 - One small parser per source format, tested on saved samples.
 - If a fetch fails, or the data gets shorter or ends earlier, keep the last good
   file and report it.
+- Check the column headings, and take no data if they have changed. NOAA has
+  changed its CO2 file since March 2020, and the old site now shows seasonally
+  adjusted CO2 as the monthly mean.
 - Judge lateness by the last sample, not the file date. HadCRUT 5.0.2.0 was
   rewritten this month but ends in February 2025.
 
@@ -141,7 +145,7 @@ Rules for the fetcher:
 
 ### Sources
 
-All checked on 2026-12-25, apart from licences.
+All checked on 2026-12-25.
 
 | Data | Old tags | Plan |
 |---|---|---|
@@ -158,7 +162,7 @@ All checked on 2026-12-25, apart from licences.
 | CRUTEM3, 4 | `crutem3*`, `crutem4*` | Retired, offers CRUTEM5 |
 | HadSST2, 3 | `hadsst2*`, `hadsst3*` | Retired, offers HadSST4 |
 | UAH 5.6, 6.0 | `uah5`, `uah6`, `uah5-land`, `uah6-land` | Retired, offers 6.1 |
-| AMO | `esrl-amo` | Retired; last updated October 2024 |
+| AMO | `esrl-amo` | Retired; ends January 2023 |
 | PDO (JISAO) | `jisao-pdo` | Unsupported: no longer published. Offers the NOAA PDO |
 | PMOD solar | `pmod` | Unsupported: no longer found. Offers the new solar data |
 | WTI | `wti` | Unsupported, offers WTI2 |
@@ -176,7 +180,8 @@ January 1979 and ends with the slowest source.
 
 The old WTI used fixed offsets that assumed UAH averaged zero over 1981–2010. UAH
 now averages −0.14 there, because its own baseline moved to 1991–2020. HadCRUT4,
-another of its sources, ended in 2021.
+another of its sources, ended in December 2021, and the old WTI has been stuck
+there since.
 
 The fetcher calculates WTI2 and publishes it as a dataset. A sample graph builds
 the same thing from Baseline and Average, and a test checks that the two agree.
@@ -254,7 +259,7 @@ the page at `/plot/`:
   too: Berkeley Earth's is non-commercial (CC BY-NC).
 
 Notes carried over: trends, baselines, BEST, and UAH 6.0 against 5.6. The WTI note
-is rewritten for WTI2. The 2011 satellite update is only news, so it goes. Each note
+is rewritten for WTI2 (`src/content/notes/wti.md`) and keeps its id, `#wti`. The 2011 satellite update is only news, so it goes. Each note
 shows its date; for trends and baselines Paul will need to supply it, because git
 only goes back to when the site was imported in 2013.
 
@@ -281,6 +286,7 @@ src/chart/     chart and export
 src/panels/    palette, Inspector, toolbar
 src/app/       startup, catalogue loading
 src/pages/     Astro pages: home, tutorial, notes, references, plot
+src/content/   Paul's notes
 fetch/         Python fetcher and its tests
 tests/
 ```

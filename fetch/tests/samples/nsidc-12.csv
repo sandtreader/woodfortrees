@@ -1,0 +1,4 @@
+year, mo,source_dataset, region, extent,   area
+1986, 12,    NSIDC-0051,      N,  13.22,  10.53
+1987, 12,         -9999,      N,  -9999,  -9999
+1988, 12,    NSIDC-0051,      N,  13.63,  11.99

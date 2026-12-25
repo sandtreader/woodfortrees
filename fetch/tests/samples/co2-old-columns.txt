@@ -1,0 +1,5 @@
+#
+#            decimal     average   interpolated    trend    #days
+#             date                             (season corr)
+2020   1    2020.042      413.40      413.40      413.08     29
+2020   2    2020.125      414.11      414.11      413.25     28
