@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Catalogue } from "../../src/model/catalogue";
 import { readDocument, type PlacedGraph } from "../../src/model/document";
 import { arrange, NODE, SPACING } from "../../src/model/layout";
-import { readOldUrl } from "../../src/model/old-url";
+import { readAddress } from "../../src/model/read-address";
 import { make, overlaps } from "./helpers";
 
 const place = (wires: string) => arrange(readDocument(make(wires)));
@@ -64,7 +64,7 @@ describe("where the nodes go", () => {
     const catalogue = { datasets: datasets.map((d: { family: string }) => ({ ...families[d.family], ...d, status: "live" })), unsupported } as Catalogue;
     const links = readFileSync("tests/model/old-links.txt", "utf8").split("\n").filter((l) => l && !l.startsWith("#"));
     expect(links.length).toBeGreaterThan(60);
-    for (const link of links) expectNeat(arrange(readOldUrl(link, catalogue).graph));
+    for (const link of links) expectNeat(arrange(readAddress(link, catalogue).graph));
   });
 });
 

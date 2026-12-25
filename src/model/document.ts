@@ -51,6 +51,16 @@ export function wiresInto({ edges }: Graph, id: string): GraphEdge[] {
   return edges.filter((e) => e.target === id).sort((a, b) => a.order - b.order);
 }
 
+/** Only the first wire from each source, or the first that is on. */
+export function withoutRepeats<T extends Pick<GraphEdge, "source" | "disabled">>(wires: T[]): T[] {
+  const bySource = new Map<string, T>();
+  for (const wire of wires) {
+    const same = bySource.get(wire.source);
+    if (!same || same.disabled) bySource.set(wire.source, wire);
+  }
+  return [...bySource.values()];
+}
+
 /** What an entity turned out to be: neither if it makes no sense. */
 interface Item {
   node?: PlacedNode;

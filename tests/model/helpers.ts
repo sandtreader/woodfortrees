@@ -1,6 +1,19 @@
+import { readFileSync } from "node:fs";
 import type { DocState } from "@sandtreader/collab/protocol";
-import { readDocument, toDocument, type PlacedNode } from "../../src/model/document";
+import type { Graph } from "../../src/engine";
+import type { Catalogue } from "../../src/model/catalogue";
+import { readDocument, toDocument, wiresInto, type PlacedNode } from "../../src/model/document";
 import { NODE, SPACING } from "../../src/model/layout";
+
+// The real list of datasets, as the fetcher would put it in the catalogue
+const sources = JSON.parse(readFileSync("fetch/sources.json", "utf8"));
+export const catalogue: Catalogue = {
+  datasets: sources.datasets.map((d: { family: string }) => {
+    const entry = { ...sources.families[d.family], ...d };
+    return { ...entry, status: entry.retired ? "retired" : "live", start: "1850-01", end: "2021-12" };
+  }),
+  unsupported: sources.unsupported,
+};
 
 const kinds: Record<string, string> = { d: "dataset", m: "mean", o: "offset", g: "graph" };
 
@@ -42,4 +55,21 @@ export function overlaps(nodes: PlacedNode[]): string[] {
   return nodes.flatMap((a, i) => nodes.slice(i + 1)
     .filter((b) => Math.abs(a.position.x - b.position.x) < NODE.width && Math.abs(a.position.y - b.position.y) < NODE.height)
     .map((b) => `${a.id} and ${b.id}`));
+}
+
+/** Each curve as what it goes through, from the end back: "mean(12)[dataset(gistemp) ~dataset(rss)]", where "~" is a wire
+ *  that is off. `loose` has the nodes that go nowhere, and `count` is of all but the Graph. */
+export function describeGraph(graph: Graph): { curves: string[]; loose: string[]; count: number } {
+  const inputs = (id: string) => wiresInto(graph, id).map((e) => (e.disabled ? "~" : "") + text(e.source));
+  const text = (id: string): string => {
+    const { type, params } = graph.nodes.find((n) => n.id === id)!;
+    const wired = inputs(id);
+    return `${type}(${Object.values(params).join(",")})${wired.length ? `[${wired.join(" ")}]` : ""}`;
+  };
+  const steps = graph.nodes.filter((n) => n.type !== "graph");
+  return {
+    curves: inputs(graph.nodes.find((n) => n.type === "graph")!.id),
+    loose: steps.filter((n) => !graph.edges.some((e) => e.source === n.id)).map((n) => text(n.id)),
+    count: steps.length,
+  };
 }

@@ -1,20 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { createEngine, legend, monthIndex, type Dataset } from "../../src/engine";
-import type { Catalogue } from "../../src/model/catalogue";
-import { readOldUrl } from "../../src/model/old-url";
+import { readAddress } from "../../src/model/read-address";
+import { catalogue, describeGraph } from "./helpers";
 
-// The real list of datasets, as the fetcher would put it in the catalogue
-const sources = JSON.parse(readFileSync("fetch/sources.json", "utf8"));
-const catalogue: Catalogue = {
-  datasets: sources.datasets.map((d: { family: string }) => {
-    const entry = { ...sources.families[d.family], ...d };
-    return { ...entry, status: entry.retired ? "retired" : "live", start: "1850-01", end: "2021-12" };
-  }),
-  unsupported: sources.unsupported,
-};
-
-const read = (path: string) => readOldUrl(path, catalogue);
+const read = (path: string) => readAddress(path, catalogue);
 
 /** Each curve as the modules it goes through, in the order drawn: "dataset(uah6.1) mean(12)". */
 function curves(path: string): string[] {
@@ -148,6 +138,136 @@ describe("notices", () => {
       expect(read(`gistemp/${step}`).notices.map((n) => n.message)).toEqual([expect.stringContaining(step.split(":")[0]!)]);
       expect(curves(`gistemp/${step}`)).toEqual(["dataset(gistemp)"]);
     }
+  });
+});
+
+describe("what new addresses can have", () => {
+  const drawn = (path: string) => describeGraph(read(path).graph);
+  const messages = (path: string) => read(path).notices.map((n) => n.message);
+
+  it("has several sources into the same step, with commas", () => {
+    expect(drawn("gistemp,rss/mean:12")).toEqual({ curves: ["mean(12)[dataset(gistemp) dataset(rss)]"], loose: [], count: 3 });
+    expect(drawn("gistemp/mean:12/plot/rss/mean:12").count).toBe(4);
+    expect(drawn("rss,uah,sine:10/baseline:1981:2011/average/mean:12").curves).toEqual([
+      "mean(12)[average()[baseline(1981,2011)[dataset(rss) dataset(uah6.1) test-signal(sine,10)]]]",
+    ]);
+    expect(drawn("gistemp%2Crss/average").curves).toEqual(["average()[dataset(gistemp) dataset(rss)]"]);
+  });
+
+  it("draws each of several sources if there is no step", () => {
+    expect(drawn("gistemp,rss/plot/uah")).toEqual({ curves: ["dataset(gistemp)", "dataset(rss)", "dataset(uah6.1)"], loose: [], count: 3 });
+  });
+
+  it("names a point, to go on from later", () => {
+    expect(drawn("gistemp/from:1979/as:a/plot/rss/offset:-0.14/as:b/plot/a,b/average")).toEqual({
+      curves: ["average()[range(1979,)[dataset(gistemp)] offset(-0.14)[dataset(rss)]]"], loose: [], count: 5,
+    });
+    expect(drawn("gistemp/mean:12/as:a/plot/a/plot/a/trend")).toEqual({
+      curves: ["mean(12)[dataset(gistemp)]", "trend()[mean(12)[dataset(gistemp)]]"], loose: [], count: 3,
+    });
+  });
+
+  it("draws a curve that has a name along the way, but not at its end", () => {
+    expect(drawn("gistemp/as:a/mean:12/plot/a/trend")).toEqual({
+      curves: ["mean(12)[dataset(gistemp)]", "trend()[dataset(gistemp)]"], loose: [], count: 3,
+    });
+    expect(drawn("gistemp/mean:12/as:a/plot/rss")).toEqual({
+      curves: ["dataset(rss)"], loose: ["mean(12)[dataset(gistemp)]"], count: 3,
+    });
+  });
+
+  it("shares a point that has a name by that name only", () => {
+    expect(drawn("gistemp/mean:12/plot/gistemp/mean:12/as:a/plot/a")).toEqual({
+      curves: ["mean(12)[dataset(gistemp)]", "mean(12)[dataset(gistemp)]"], loose: [], count: 3,
+    });
+    expect(drawn("gistemp/as:a/plot/gistemp,a/average")).toEqual({
+      curves: ["average()[dataset(gistemp) dataset(gistemp)]"], loose: [], count: 3,
+    });
+  });
+
+  it("uses a name before a dataset called the same, but only once it has been given", () => {
+    expect(drawn("rss/as:gistemp/plot/gistemp").curves).toEqual(["dataset(rss)"]);
+    expect(messages("a/plot/rss/as:a")).toEqual(["There is no dataset called “a”, so we have left it out."]);
+  });
+
+  it("can use the same name again", () => {
+    expect(drawn("rss/as:a/plot/a/plot/uah/as:a/plot/a").curves).toEqual(["dataset(rss)", "dataset(uah6.1)"]);
+  });
+
+  it("can give one name to several sources", () => {
+    expect(drawn("rss,uah/as:both/plot/both/average/plot/both,gistemp/mean:12")).toEqual({
+      curves: ["average()[dataset(rss) dataset(uah6.1)]", "mean(12)[dataset(rss) dataset(uah6.1) dataset(gistemp)]"], loose: [], count: 5,
+    });
+    expect(drawn("rss,~uah/as:both/plot/both/average/plot/~both").curves).toEqual([
+      "average()[dataset(rss) ~dataset(uah6.1)]", "~dataset(rss)", "~dataset(uah6.1)",
+    ]);
+  });
+
+  it("has a wire that is off", () => {
+    expect(drawn("gistemp,~rss/average").curves).toEqual(["average()[dataset(gistemp) ~dataset(rss)]"]);
+    expect(drawn("gistemp/mean:12/as:a/plot/~a/plot/~rss").curves).toEqual(["~mean(12)[dataset(gistemp)]", "~dataset(rss)"]);
+  });
+
+  it("has steps with no input, if they have a name", () => {
+    expect(drawn("none/mean:12/as:a/plot/a/trend")).toEqual({ curves: ["trend()[mean(12)]"], loose: [], count: 2 });
+    expect(drawn("none/mean:12")).toEqual({ curves: [], loose: [], count: 0 });
+    expect(drawn("none")).toEqual({ curves: [], loose: [], count: 0 });
+    expect(messages("none/mean:12/as:a/plot/none/plot/none,rss/as:b/plot/none/as:c/plot/c")).toEqual([]);
+  });
+
+  it("shares the steps that curves start with after several sources too", () => {
+    expect(drawn("rss,uah/average/plot/rss,uah/average/trend").count).toBe(4);
+    expect(drawn("rss,uah/average/plot/uah,rss/average").count).toBe(4);
+    expect(drawn("rss,uah/average/plot/rss,~uah/average").count).toBe(4);
+  });
+
+  it("has a Baseline and a Range with two times, and either can be blank", () => {
+    const steps = ["baseline:1981:2011", "baseline:1981", "baseline::2011", "baseline", "baseline::", "range:1981:2011", "range::2011", "range"];
+    expect(steps.map((step) => drawn(`rss/${step}`).curves[0]!.replace("[dataset(rss)]", ""))).toEqual([
+      "baseline(1981,2011)", "baseline(1981,)", "baseline(,2011)", "baseline(,)", "baseline(,)", "range(1981,2011)", "range(,2011)", "range(,)",
+    ]);
+  });
+
+  it("makes one Range only of a from and a to", () => {
+    expect(drawn("rss/range:1981/to:2011").curves).toEqual(["range(,2011)[range(1981,)[dataset(rss)]]"]);
+    expect(drawn("rss/from:1981/range::2011").curves).toEqual(["range(,2011)[range(1981,)[dataset(rss)]]"]);
+    expect(drawn("rss/from:1981/as:a/to:2011").curves).toEqual(["range(,2011)[range(1981,)[dataset(rss)]]"]);
+  });
+
+  it("has dates as well as years, and very small numbers", () => {
+    expect(drawn("rss/from:1979-06/to:2026-12-25").curves).toEqual(["range(1979-06,2026-12-25)[dataset(rss)]"]);
+    expect(drawn("rss/range:2026-12-25T0930:2026-12-25T093005.250Z").curves).toEqual([
+      "range(2026-12-25T09:30,2026-12-25T09:30:05.250Z)[dataset(rss)]",
+    ]);
+    expect(drawn("rss/scale:1e-7/offset:-2.5e+30").curves).toEqual(["offset(-2.5e+30)[scale(1e-7)[dataset(rss)]]"]);
+    // As the old site read them
+    expect(drawn("rss/from:1979-13").curves).toEqual(["range(1979,)[dataset(rss)]"]);
+  });
+
+  it("says what is wrong with a time or a name, and carries on without it", () => {
+    expect(messages("rss/baseline:1981:soon")).toEqual(["The step “baseline” needs years or dates, so we have left it out."]);
+    expect(messages("rss/as:2/mean:12")).toEqual(["“2” can't be a name, because names start with a letter, so we have left it out."]);
+    expect(messages("rss/as:/mean:12")).toEqual(["“” can't be a name, because names start with a letter, so we have left it out."]);
+    expect(drawn("rss/as:2").curves).toEqual(["dataset(rss)"]);
+  });
+
+  it("leaves out only what it doesn't know of several sources, and says so once", () => {
+    expect(drawn("wobble,rss,wti/average").curves).toEqual(["average()[dataset(rss)]"]);
+    expect(messages("wobble/mean:12/as:a/plot/a,rss/average/plot/a/trend")).toEqual(["There is no dataset called “wobble”, so we have left it out."]);
+    expect(drawn("wobble/mean:12/as:a/plot/a,rss/average/plot/a/trend")).toEqual({ curves: ["average()[dataset(rss)]"], loose: [], count: 2 });
+  });
+
+  it("links to the same graph with a dataset's successor, wherever it is", () => {
+    const { notices } = read("rss,~hadcrut4gl/average/as:a/plot/hadcrut4gl,wti/mean:12/plot/a");
+    expect(notices.map((n) => n.link?.path)).toEqual([
+      "/plot/rss,~hadcrut5gl/average/as:a/plot/hadcrut5gl,wti/mean:12/plot/a",
+      "/plot/rss,~hadcrut4gl/average/as:a/plot/hadcrut4gl,wti2/mean:12/plot/a",
+    ]);
+    const named = read("hadcrut4gl/as:uah6/plot/uah6/plot/uah6,uah6-land/average").notices;
+    expect(named.map((n) => n.link?.path)).toEqual([
+      "/plot/hadcrut5gl/as:uah6/plot/uah6/plot/uah6,uah6-land/average",
+      "/plot/hadcrut4gl/as:uah6/plot/uah6/plot/uah6,uah6.1-land/average",
+    ]);
   });
 });
 

@@ -190,14 +190,39 @@ WTI2 is also the default dataset, as WTI was.
 
 ## URLs
 
-- **New graphs:** `/plot/#g=<compressed graph>`. The server never sees the graph.
-- **`/plot/...`:** Apache serves the app, which turns the path into a graph and
-  lays it out. The address changes to the new form on the first edit.
-- **`/graph/`, `/data/`, `/audio/`:** 410 Gone. The app exports SVG, PNG and CSV,
-  marked with the site name.
+One format for every graph: the old site's, with a few additions. Old addresses keep
+working, new ones can be read and edited by hand, and there is only one format to
+support for ever.
 
-Reading old URLs:
+```
+/plot/gistemp/from:1979/mean:12/plot/rss/mean:12
+/plot/hadcrut5gl,gistemp,rss,uah/baseline:1981:2011/average/mean:12
+/plot/gistemp/from:1979/as:a/plot/rss/offset:-0.14/as:b/plot/a,b/average
+```
 
+As before, `plot` starts a curve, which is a source and then the steps it goes
+through. The additions:
+
+- **Commas** wire several sources into the first step, in that order. So
+  `gistemp,rss/mean:12` is one Mean for both, and `gistemp/mean:12/plot/rss/mean:12`
+  is a Mean each. With no step, each is a curve of its own.
+- **`as:name`** names a point, to use as a source further along. A curve that ends in
+  one isn't drawn there. After several sources, it names them all. A name is letters,
+  digits and hyphens, starting with a letter, and comes before a dataset of the same
+  name.
+- **`~`** before a source means that its wire is switched off.
+- **`none`** is a source with nothing in it, for a step that has no input yet.
+- **`baseline:from:to`** and **`average`** are new steps, and `range:from:to` is another
+  way to write a `from` and a `to`. Any of the times can be blank.
+- **Dates** work as well as years: `from:1979-06`, `from:2026-12-25T0930`. A time of day
+  has no colons, since those separate values.
+
+How it becomes a graph:
+
+- Curves that start the same share those nodes, as before. That is also how a curve
+  splits: `gistemp,rss/average/plot/gistemp,rss/average/trend` has one Average.
+- A point with a name is only shared by that name, which keeps two nodes apart that are
+  otherwise the same, such as a copy just made.
 - `gistemp-land` still means `gistemp-dts`.
 - A `from` and `to` side by side become one Range. Decimal years still work.
 - `wti`, `jisao-pdo` and `pmod` are not drawn; a notice offers their replacements.
@@ -205,7 +230,26 @@ Reading old URLs:
   the same graph with the successor.
 - Covid tags, and any unknown source or step, give a notice, and the rest of the
   graph still draws.
-- Curves that start with the same steps share nodes.
+
+How a graph becomes an address:
+
+- It says every value, even one that is the default, in case the default changes.
+- Two nodes that are the same become one, unless that would change the chart or lose a
+  node that isn't wired in yet.
+- Only the layout is lost, so someone else sees the graph tidied. The browser keeps the
+  layout with the page, for a reload or Back, and files keep it too.
+
+In the app:
+
+- Apache serves the app for everything under `/plot/`, and it reads the path itself.
+- The address follows every edit, so it can be shared, bookmarked or reloaded at any
+  time. Undoing everything brings back the address it was opened from.
+- Back goes to the page before, not through the edits, which have Undo.
+- Reloading keeps the editor open. Someone else following the link sees the chart.
+- An address can come from anyone, so the engine has limits: 100 curves into a node, and
+  20 million samples in the whole graph.
+- `/graph/`, `/data/` and `/audio/` are 410 Gone. The app exports SVG, PNG and CSV, marked
+  with the site name.
 
 ### Where results will differ from the old site
 
@@ -221,7 +265,8 @@ Reading old URLs:
 | `wti`, `jisao-pdo`, `pmod` | Not drawn; replacements offered |
 | `noise` came from the C library | A different fixed sequence |
 
-The References page will list these, linked from any graph opened from an old URL.
+The References page will list these. The app links to it from every graph, as an old
+address looks no different from a new one.
 
 ## UI
 
@@ -309,7 +354,7 @@ is in v1.
 
 ```
 src/engine/    datasets, axes, modules, evaluation
-src/model/     document, store, file format, new and old URLs
+src/model/     document, store, file format, addresses
 src/graph/     node editor
 src/chart/     chart and export
 src/panels/    palette, Inspector, toolbar

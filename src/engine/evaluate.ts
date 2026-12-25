@@ -2,6 +2,18 @@ import type { Dataset, Graph, Issue, ModuleDefinition, NodeResult, Params, RunCo
 import { modules as allModules } from "./modules";
 import { runModule } from "./run";
 
+// A graph can come from anyone, in a link, so there are limits to what it can make us do. Few people would ever reach
+// them, and a node that does isn't run.
+
+/** Curves into a node. Wires that part and meet again double the curves each time, so without this a small graph could
+ *  have millions. */
+const MOST_CURVES = 100;
+/** Samples in the whole graph, counting what each node is given or what it gives, whichever is more: the one takes time,
+ *  and the other room. This many take 160 MB, or twice that if they are all harmonics. */
+const MOST_SAMPLES = 20_000_000;
+/** What a curve counts as if it has fewer samples than this, because its history and the rest of it take up room too. */
+const LEAST_SAMPLES = 1000;
+
 export interface Engine {
   /** Results for the target nodes and everything they depend on. Targets default to the Graph nodes. Results are
    *  the same objects as last time wherever nothing has changed. */
@@ -29,14 +41,22 @@ export function createEngine(context: RunContext, modules: ModuleDefinition[] = 
       const wanted = targets ?? graph.nodes.filter((n) => n.type === "graph").map((n) => n.id);
       const sources = findSources(graph);
       const results = new Map<string, NodeResult>();
+      /** Samples so far, whether the results are new or remembered. */
+      let samples = 0;
 
-      /** Keeps a node's last result if the new one is no different, so that what it feeds needn't run again. */
-      function remember(id: string, result: NodeResult, inputs?: Dataset[]): void {
+      function setResult(id: string, result: NodeResult, inputs: Dataset[] = []): void {
+        results.set(id, result);
+        samples += Math.max(countSamples(inputs), countSamples(result.outputs));
+      }
+
+      /** Keeps a node's last result if the new one is no different, so that what it feeds needn't run again. It has no
+       *  inputs if it wasn't run. */
+      function remember(id: string, result: NodeResult, inputs?: Dataset[], asked = false): void {
         const { type, params } = nodes.get(id)!;
         const last = memories.get(id)?.result;
         const kept = last && sameResult(last, result) ? last : result;
-        memories.set(id, { type, params: { ...params }, inputs, result: kept });
-        results.set(id, kept);
+        memories.set(id, { type, params: { ...params }, inputs: asked ? undefined : inputs, result: kept });
+        setResult(id, kept, inputs);
       }
 
       function evaluateNode(id: string): void {
@@ -45,9 +65,17 @@ export function createEngine(context: RunContext, modules: ModuleDefinition[] = 
         if (!definition) return remember(id, failure(`There is no module called “${type}”, so replace this node with another.`));
 
         const inputs = sources.get(id)!.flatMap((source) => results.get(source)!.outputs);
+        // Before looking at what is remembered, so that the same graph always gives the same results
+        if (inputs.length > MOST_CURVES) {
+          return remember(id, failure(`This is given more than ${MOST_CURVES} curves, so take away some of its wires.`));
+        }
+        if (samples + countSamples(inputs) > MOST_SAMPLES) {
+          return remember(id, failure("This graph has too much data in it, so take away some of its nodes."));
+        }
+
         const last = memories.get(id);
         if (last?.inputs && last.type === type && sameParams(last.params, params) && sameItems(last.inputs, inputs)) {
-          results.set(id, last.result);
+          setResult(id, last.result, inputs);
           return;
         }
         // What the context gives can change at any time, such as when a dataset arrives, so a node that asks must run again.
@@ -59,7 +87,7 @@ export function createEngine(context: RunContext, modules: ModuleDefinition[] = 
           },
         };
         const result = runModule(definition, inputs, params, watched);
-        remember(id, result, asked ? undefined : inputs);
+        remember(id, result, inputs, asked);
       }
 
       for (const group of dependencyOrder(wanted.filter((id) => nodes.has(id)), sources)) {
@@ -73,6 +101,9 @@ export function createEngine(context: RunContext, modules: ModuleDefinition[] = 
 }
 
 const failure = (message: string): NodeResult => ({ outputs: [], issues: [{ severity: "error", message }] });
+
+const countSamples = (curves: Dataset[]): number =>
+  curves.reduce((total, d) => total + Math.max(LEAST_SAMPLES, d.values.length), 0);
 
 /** For each node, the nodes wired into it, in order. */
 function findSources(graph: Graph): Map<string, string[]> {

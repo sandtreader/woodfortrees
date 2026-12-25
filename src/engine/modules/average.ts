@@ -2,6 +2,9 @@ import { shareAxis } from "../axis";
 import type { Dataset, ModuleDefinition, ModuleOutput } from "../types";
 import { through } from "./helpers";
 
+/** In characters. An average of averages has the names of all their parts, so without this they could double each time. */
+const LONGEST_NAME = 1000;
+
 const failed = (message: string): ModuleOutput => ({ outputs: [], issues: [{ severity: "error", message }] });
 
 export const averageModule: ModuleDefinition = {
@@ -24,7 +27,8 @@ export const averageModule: ModuleDefinition = {
       const sum = inputs.reduce((total, d, k) => total + d.values[indices[k]![i]!]!, 0);
       return sum / inputs.length;
     });
-    const name = `Average of ${inputs.map((d) => d.name).join(", ")}`;
+    const whole = `Average of ${inputs.map((d) => d.name).join(", ")}`;
+    const name = whole.length > LONGEST_NAME ? `${whole.slice(0, LONGEST_NAME)}…` : whole;
     const output: Dataset = { sourceId: "average", name, axis, values, history: [] };
     const unit = inputs[0]!.valueUnit;
     if (inputs.some((d) => d.valueUnit !== unit)) {

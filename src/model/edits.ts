@@ -3,7 +3,9 @@
 
 import type { Change, DocState, Props } from "@sandtreader/collab/protocol";
 import { modules, type GraphEdge, type ParamValue, type PortDefinition } from "../engine";
-import { PARAM, readDocument, toDocument, wiresInto, type PlacedGraph, type PlacedNode, type Point } from "./document";
+import {
+  PARAM, readDocument, toDocument, wiresInto, withoutRepeats, type PlacedGraph, type PlacedNode, type Point,
+} from "./document";
 import { arrange, NODE, sortNodes, SPACING } from "./layout";
 
 export interface Added {
@@ -223,16 +225,6 @@ function removeNode(graph: PlacedGraph, id: string): PlacedGraph {
     nodes: left.nodes.filter((n) => n.id !== id),
     edges: left.edges.filter((e) => e.source !== id && e.target !== id),
   };
-}
-
-/** Only the first wire from each source, or the first that is on. */
-function withoutRepeats(wires: GraphEdge[]): GraphEdge[] {
-  const bySource = new Map<string, GraphEdge>();
-  for (const e of wires) {
-    const same = bySource.get(e.source);
-    if (!same || same.disabled) bySource.set(e.source, e);
-  }
-  return [...bySource.values()];
 }
 
 // Finding places for new nodes

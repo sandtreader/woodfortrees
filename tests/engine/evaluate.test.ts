@@ -166,3 +166,56 @@ describe("evaluate", () => {
     expect(engine.evaluate(twoSources()).get("s")).not.toBe(before.get("s"));
   });
 });
+
+// A link can come from anyone, and mustn't be able to fill the memory
+describe("too much to work out", () => {
+  const start = () => createEngine(context, modules);
+
+  it("is more than 100 curves into a node, as wires that part and meet again double them each time", () => {
+    const nodes = [node("a", "source", { id: "A" }), node("b", "source", { id: "B" }), node("g", "graph")];
+    const pairs = ["b>g"];
+    let before = ["a"];
+    for (let i = 1; i <= 40; i++) {
+      const now = [`s${i}`, `t${i}`];
+      nodes.push(...now.map((id) => node(id, "step", { tag: "" })));
+      pairs.push(...before.flatMap((from) => now.map((to) => `${from}>${to}`)));
+      before = now;
+    }
+    const results = start().evaluate({ nodes, edges: wires(...pairs, "s40>g") });
+    // One curve goes into the first pair, two into the second, and so 64 into the seventh
+    expect(results.get("s7")!.outputs).toHaveLength(64);
+    expect(results.get("s8")).toEqual({
+      outputs: [], issues: [{ severity: "error", message: "This is given more than 100 curves, so take away some of its wires." }],
+    });
+    expect(results.get("g")!.outputs.map((d) => d.name)).toEqual(["B"]);
+  });
+
+  it("allows 100", () => {
+    const steps = Array.from({ length: 100 }, (_, i) => `s${i}`);
+    const nodes = [node("a", "source", { id: "A" }), node("g", "graph"), ...steps.map((id) => node(id, "step", { tag: id }))];
+    const graph = { nodes, edges: wires(...steps.flatMap((id) => [`a>${id}`, `${id}>g`])) };
+    expect(start().evaluate(graph).get("g")).toMatchObject({ outputs: { length: 100 }, issues: [] });
+  });
+
+  it("is more than 20 million samples in the whole graph", () => {
+    library.A = dataset(new Array(1_000_000).fill(1), monthly(0), { name: "A" });
+    const steps = Array.from({ length: 30 }, (_, i) => `s${i}`);
+    const graph = {
+      nodes: [node("a", "source", { id: "A" }), ...steps.map((id) => node(id, "step", { tag: "" })), node("g", "graph")],
+      edges: wires(...steps.map((id, i) => `${i ? `s${i - 1}` : "a"}>${id}`), "s29>g"),
+    };
+    const engine = start();
+    const results = engine.evaluate(graph);
+    const failed = steps.filter((id) => results.get(id)!.issues.length);
+    // The source has the first million
+    expect(failed).toEqual(["s19"]);
+    expect(results.get("s19")).toEqual({
+      outputs: [], issues: [{ severity: "error", message: "This graph has too much data in it, so take away some of its nodes." }],
+    });
+
+    // What is remembered counts too, so it is the same again, and it works once there is less
+    expect(engine.evaluate(graph).get("s19")).toBe(results.get("s19"));
+    const shorter = { ...graph, edges: [...graph.edges.filter((e) => e.source !== "s9"), ...wires("s9>g")] };
+    expect(engine.evaluate(shorter).get("g")!.outputs).toHaveLength(1);
+  });
+});

@@ -1,13 +1,15 @@
-import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import type { DocState } from "@sandtreader/collab/protocol";
+import { lazy, memo, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Chart } from "../chart/Chart";
 import { Legend } from "../chart/Legend";
 import { Table } from "../chart/Table";
 import { createEngine, type Dataset } from "../engine";
+import { openAddress } from "../model/address";
 import type { Catalogue, CatalogueEntry } from "../model/catalogue";
 import { readDocument, toDocument } from "../model/document";
-import { arrange } from "../model/layout";
-import { readOldUrl, type Notice } from "../model/old-url";
+import type { Notice } from "../model/read-address";
 import { createStore } from "../model/store";
+import { keepAddress } from "./address-bar";
 import "./app.css";
 import { createData } from "./data";
 import { Split } from "./Split";
@@ -15,9 +17,6 @@ import { creditsFor, summarise } from "./summary";
 
 // Much of the app's size, and most people only look at a graph
 const Editor = lazy(() => import("../graph/Editor").then((m) => ({ default: m.Editor })));
-
-/** What an address with no graph in it shows. */
-const DEFAULT_PATH = "wti2";
 
 /** The page at /plot/, and at every address under it. */
 export function PlotApp() {
@@ -28,19 +27,30 @@ export function PlotApp() {
 
   if (!catalogue) return <p className="message">Loading…</p>;
   if (catalogue === "failed") return <p className="message">The list of datasets couldn't be loaded, so please try again later.</p>;
-  return <Plot catalogue={catalogue} path={location.pathname.replace(/^\/plot\/?/, "")} />;
+  return <Plot catalogue={catalogue} />;
 }
 
-function Plot({ catalogue, path }: { catalogue: Catalogue; path: string }) {
+/** What the browser keeps with the page, for a reload or for Back. */
+interface Kept {
+  editing?: boolean;
+  document?: DocState;
+}
+const kept = (): Kept => history.state ?? {};
+
+function Plot({ catalogue }: { catalogue: Catalogue }) {
   const { store, notices } = useMemo(() => {
-    const { graph, notices } = readOldUrl(path || DEFAULT_PATH, catalogue);
-    return { store: createStore(toDocument(arrange(graph))), notices };
-  }, [path, catalogue]);
+    const { graph, notices } = openAddress(location.pathname, kept().document, catalogue);
+    return { store: createStore(toDocument(graph)), notices };
+  }, [catalogue]);
   const state = useSyncExternalStore(store.subscribe, () => store.state);
   const graph = useMemo(() => readDocument(state), [state]);
+  // Edits have Undo, so Back goes to the page before and not through them
+  useEffect(() => keepAddress(store, location.pathname, (address, document) => {
+    history.replaceState({ ...kept(), document } satisfies Kept, "", address);
+  }), [store]);
 
-  const [arrivals, setArrivals] = useState(0);
-  const engine = useMemo(() => createEngine(createData(catalogue, getJson, () => setArrivals((n) => n + 1))), [catalogue]);
+  const [arrivals, arrive] = useReducer((n: number) => n + 1, 0);
+  const engine = useMemo(() => createEngine(createData(catalogue, getJson, arrive)), [catalogue]);
   // Datasets arriving changes the results too
   const results = useMemo(() => engine.evaluate(graph, graph.nodes.map((n) => n.id)), [engine, graph, arrivals]);
   const { datasets, loading, problems } = useMemo(() => summarise(graph, results), [graph, results]);
@@ -52,7 +62,8 @@ function Plot({ catalogue, path }: { catalogue: Catalogue; path: string }) {
 
   const [asTable, setAsTable] = useState(false);
   // Someone who follows a link has come to see a graph, not to make one
-  const [editing, setEditing] = useState(!path);
+  const [editing, setEditing] = useState(() => kept().editing ?? /^\/plot\/?$/.test(location.pathname));
+  useEffect(() => history.replaceState({ ...kept(), editing } satisfies Kept, ""), [editing]);
   // The address is no longer what is drawn once it has been edited, and the nodes show their own problems
   const shown = [...(store.canUndo ? [] : notices), ...(editing ? [] : problems.map((message) => ({ message })))];
 
