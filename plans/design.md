@@ -104,9 +104,10 @@ Inspector are built from the definitions, as in SynFlo.
 ## Document
 
 A flat map of `node` and `edge` entities, as SynFlo shares through
-`@sandtreader/collab`. Each edge stores its order, which sets the order of
-curves and colours. All edits go through one store as `Change` objects, which
-gives undo now and collaboration later. Results are never stored.
+`@sandtreader/collab`, using that package's own change format. Each edge stores
+its order, which sets the order of curves and colours. All edits go through one
+store as `Change` objects, which gives undo now and collaboration later. Results
+are never stored.
 
 The file format follows SynFlo's patch file, with `"woodfortrees": 1`.
 
@@ -224,8 +225,10 @@ The References page will list these, linked from any graph opened from an old UR
 
 ## UI
 
-- React, ReactFlow and Zustand, taking SynFlo's graph patterns. SynFlo's store
-  and editor are tied to audio, so this means adapting parts, not forking.
+- React and ReactFlow, taking SynFlo's graph patterns. SynFlo's store and editor
+  are tied to audio, so this means adapting parts, not forking.
+- The store owns the graph and ReactFlow only draws it, as Delinya does. SynFlo has
+  it the other way round. The store is small, so there is no Zustand.
 - Delinya's plain CSS, colours and floating palettes. No MUI in v1.
 - Chart above and graph below, with a movable divider. Shared links open with
   the chart filling the window and an Edit button.
@@ -240,6 +243,23 @@ The References page will list these, linked from any graph opened from an old UR
 - The pointer, a finger or the arrow keys read every curve's value at once. A
   Table button shows the same numbers as text.
 - A line under the chart credits each provider and links to its terms.
+- The editor loads only when it is opened, so links to a graph stay light. `/plot/`
+  with no graph opens it at once.
+
+### Editing
+
+- There is always exactly one Graph, which can't be deleted or copied.
+- Clicking a module in the palette puts it after the selected node and takes over
+  its wires. With nothing selected it goes just before the Graph, so it works on
+  every curve. A source feeds the selected node instead.
+- Dragging a module puts it anywhere. Dropped on a wire, it goes into that wire.
+- Deleting a step joins up what was either side of it.
+- A copy has the same wires as the original, so it is another curve like it.
+- Wires can't make a loop. Each can be switched off, which hides what it carries.
+- Any node with several inputs lists them in the Inspector, to change their order.
+- All of a drag, or holding down an arrow key, is one step to undo.
+- ReactFlow's small credit stays in the corner, as its authors ask of anyone who
+  doesn't subscribe.
 
 ## Site
 

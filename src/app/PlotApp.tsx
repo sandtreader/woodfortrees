@@ -1,12 +1,20 @@
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react";
 import { Chart } from "../chart/Chart";
 import { Legend } from "../chart/Legend";
 import { Table } from "../chart/Table";
-import { createEngine, type Graph, type NodeResult } from "../engine";
+import { createEngine, type Dataset } from "../engine";
 import type { Catalogue, CatalogueEntry } from "../model/catalogue";
+import { readDocument, toDocument } from "../model/document";
+import { arrange } from "../model/layout";
 import { readOldUrl, type Notice } from "../model/old-url";
+import { createStore } from "../model/store";
 import "./app.css";
 import { createData } from "./data";
+import { Split } from "./Split";
+import { creditsFor, summarise } from "./summary";
+
+// Much of the app's size, and most people only look at a graph
+const Editor = lazy(() => import("../graph/Editor").then((m) => ({ default: m.Editor })));
 
 /** What an address with no graph in it shows. */
 const DEFAULT_PATH = "wti2";
@@ -20,16 +28,21 @@ export function PlotApp() {
 
   if (!catalogue) return <p className="message">Loading…</p>;
   if (catalogue === "failed") return <p className="message">The list of datasets couldn't be loaded, so please try again later.</p>;
-  return <Plot catalogue={catalogue} path={location.pathname.replace(/^\/plot\/?/, "") || DEFAULT_PATH} />;
+  return <Plot catalogue={catalogue} path={location.pathname.replace(/^\/plot\/?/, "")} />;
 }
 
 function Plot({ catalogue, path }: { catalogue: Catalogue; path: string }) {
+  const { store, notices } = useMemo(() => {
+    const { graph, notices } = readOldUrl(path || DEFAULT_PATH, catalogue);
+    return { store: createStore(toDocument(arrange(graph))), notices };
+  }, [path, catalogue]);
+  const state = useSyncExternalStore(store.subscribe, () => store.state);
+  const graph = useMemo(() => readDocument(state), [state]);
+
   const [arrivals, setArrivals] = useState(0);
-  const [asTable, setAsTable] = useState(false);
-  const { graph, notices } = useMemo(() => readOldUrl(path, catalogue), [path, catalogue]);
   const engine = useMemo(() => createEngine(createData(catalogue, getJson, () => setArrivals((n) => n + 1))), [catalogue]);
-  // Datasets arriving is what changes the results
-  const results = useMemo(() => engine.evaluate(graph), [engine, graph, arrivals]);
+  // Datasets arriving changes the results too
+  const results = useMemo(() => engine.evaluate(graph, graph.nodes.map((n) => n.id)), [engine, graph, arrivals]);
   const { datasets, loading, problems } = useMemo(() => summarise(graph, results), [graph, results]);
 
   const names = [...new Set(datasets.map((d) => d.name))].join(", ");
@@ -37,26 +50,54 @@ function Plot({ catalogue, path }: { catalogue: Catalogue; path: string }) {
     if (names) document.title = `${names} · Wood for Trees`;
   }, [names]);
 
-  const area = useRef<HTMLDivElement>(null);
-  const size = useSize(area);
+  const [asTable, setAsTable] = useState(false);
+  // Someone who follows a link has come to see a graph, not to make one
+  const [editing, setEditing] = useState(!path);
+  // The address is no longer what is drawn once it has been edited, and the nodes show their own problems
+  const shown = [...(store.canUndo ? [] : notices), ...(editing ? [] : problems.map((message) => ({ message })))];
 
   return (
     <div className="app">
       <header>
         <a className="home" href="/">Wood for Trees</a>
-        <button type="button" aria-pressed={asTable} onClick={() => setAsTable(!asTable)}>{asTable ? "Chart" : "Table"}</button>
+        {editing && (
+          <>
+            <button type="button" disabled={!store.canUndo} onClick={store.undo}>Undo</button>
+            <button type="button" disabled={!store.canRedo} onClick={store.redo}>Redo</button>
+          </>
+        )}
+        <button type="button" onClick={() => setAsTable(!asTable)}>{asTable ? "Chart" : "Table"}</button>
+        <button type="button" onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</button>
       </header>
-      <Notices notices={[...notices, ...problems.map((message) => ({ message }))]} />
+      <Notices notices={shown} />
+      <Split
+        upper={<Results datasets={datasets} loading={loading} asTable={asTable} />}
+        lower={editing && (
+          <Suspense fallback={<p className="message">Loading…</p>}>
+            <Editor store={store} graph={graph} catalogue={catalogue} results={results} />
+          </Suspense>
+        )}
+      />
+      <Credits entries={creditsFor(graph, catalogue)} />
+    </div>
+  );
+}
+
+/** Drawn again only if the curves have changed, not for every edit. */
+const Results = memo(function Results({ datasets, loading, asTable }: { datasets: Dataset[]; loading: boolean; asTable: boolean }) {
+  const area = useRef<HTMLDivElement>(null);
+  const size = useSize(area);
+  return (
+    <>
       <Legend datasets={datasets} />
       <div className="area" ref={area}>
         {datasets.length === 0 && <p className="message">{loading ? "Loading…" : "There is nothing to draw."}</p>}
         {datasets.length > 0 && asTable && <Table datasets={datasets} />}
         {datasets.length > 0 && !asTable && size && <Chart datasets={datasets} width={size.width} height={size.height} />}
       </div>
-      <Credits entries={entriesIn(graph, catalogue)} />
-    </div>
+    </>
   );
-}
+});
 
 function Notices({ notices }: { notices: Notice[] }) {
   if (!notices.length) return null;
@@ -73,12 +114,11 @@ function Notices({ notices }: { notices: Notice[] }) {
 
 /** Who the data comes from, as most of their terms ask. */
 function Credits({ entries }: { entries: CatalogueEntry[] }) {
-  const providers = new Map(entries.map((e) => [e.provider, e]));
-  if (!providers.size) return null;
+  if (!entries.length) return null;
   return (
     <footer>
       Data from{" "}
-      {[...providers.values()].map((entry, i) => (
+      {entries.map((entry, i) => (
         <span key={entry.provider}>
           {i > 0 && "; "}
           <a href={entry.page}>{entry.provider}</a>
@@ -87,24 +127,6 @@ function Credits({ entries }: { entries: CatalogueEntry[] }) {
       ))}
     </footer>
   );
-}
-
-function summarise(graph: Graph, results: Map<string, NodeResult>) {
-  const drawn = graph.nodes.filter((n) => n.type === "graph").flatMap((n) => results.get(n.id)?.outputs ?? []);
-  const issues = [...results.values()].flatMap((r) => r.issues);
-  const problems = issues
-    .filter((i) => i.severity !== "pending")
-    .map((i) => (i.dataset ? `${i.dataset}: ${i.message}` : i.message));
-  return { datasets: drawn, loading: issues.some((i) => i.severity === "pending"), problems: [...new Set(problems)] };
-}
-
-/** The datasets in a graph, with an average's sources in its place. */
-function entriesIn(graph: Graph, catalogue: Catalogue): CatalogueEntry[] {
-  const find = (id: string) => catalogue.datasets.filter((d) => d.id === id);
-  return graph.nodes
-    .filter((n) => n.type === "dataset")
-    .flatMap((n) => find(String(n.params.id)))
-    .flatMap((entry) => (entry.sources ? entry.sources.flatMap(find) : [entry]));
 }
 
 async function getJson(url: string): Promise<unknown> {

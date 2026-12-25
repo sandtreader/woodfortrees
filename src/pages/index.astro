@@ -16,7 +16,8 @@ const samples = [
 <Page>
   <main style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem">
     <h1>Wood for Trees</h1>
-    <p>The new site is being built. These graphs work already, and so do old <code>/plot/</code> addresses:</p>
+    <p>The new site is being built. You can already <a href="/plot/">make a graph of your own</a>.</p>
+    <p>These work too, and so do old <code>/plot/</code> addresses:</p>
     <ul>
       {samples.map(([name, path]) => <li><a href={`/plot/${path}`}>{name}</a></li>)}
     </ul>

@@ -1,0 +1,162 @@
+/* Panels float over the editor, which must be a container called "editor". */
+.panel {
+  position: absolute;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.panel p, .panel h2, .panel h3 { margin: 0; }
+.panel h2 { font-size: 14px; }
+.panel h3 { font-size: 11px; font-weight: 600; color: var(--muted); }
+.panel button { padding: 1px 6px; }
+/* The panel would cut off an outline that stood clear */
+.panel :focus-visible { outline-offset: -1px; }
+
+/* In front of the Inspector, which may be right across a narrow editor */
+.palette {
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  max-width: 250px;
+  /* With room below for the buttons in the corner */
+  max-height: calc(100% - 60px);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.palette header { flex: none; display: flex; }
+.grip { display: flex; align-items: center; padding: 6px 8px; cursor: grab; touch-action: none; }
+.grip:active { cursor: grabbing; }
+.grip svg { fill: var(--muted); }
+.panel .palette-fold {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px 6px 2px;
+  border: 0;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.palette-fold svg { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.palette-fold:hover svg { stroke: var(--accent); }
+/* Small groups share a line */
+.palette-groups {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 2px 8px 8px;
+}
+.palette-groups h3 { margin-bottom: 2px; }
+.palette-modules { display: flex; flex-wrap: wrap; gap: 4px; }
+/* A finger scrolls up and down, and drags a module off sideways */
+.palette-modules button { cursor: grab; touch-action: pan-y; -webkit-touch-callout: none; }
+.palette-modules button:active { cursor: grabbing; }
+.palette-ghost {
+  position: fixed;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.inspector {
+  z-index: 1;
+  top: 10px;
+  right: 10px;
+  width: 260px;
+  max-height: calc(100% - 20px);
+  padding: 8px 10px 10px;
+  overflow-wrap: break-word;
+}
+.inspector-about { color: var(--muted); }
+.inspector > * + * { margin-top: 8px; }
+.panel .inspector-about { margin-top: 2px; }
+/* Always in reach, however much there is above */
+.inspector-actions {
+  position: sticky;
+  bottom: -10px;
+  display: flex;
+  gap: 6px;
+  padding: 8px 0 10px;
+  margin-bottom: -10px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.panel .inspector-actions button { padding: 3px 10px; }
+
+.issues { margin: 0; padding: 0; list-style: none; }
+.issues li { display: flex; gap: 6px; }
+.issues li + li { margin-top: 4px; }
+.issues li > span { min-width: 0; }
+.issues .pending { color: var(--muted); }
+.problem-mark { flex: none; margin-top: 1px; fill: var(--warn); }
+.problem-sign { fill: none; stroke: var(--surface); stroke-width: 1.5; }
+
+.field { display: grid; grid-template-columns: 60px 1fr; gap: 2px 8px; align-items: baseline; }
+.field label { color: var(--muted); }
+.field-value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.field input, .field select {
+  font: inherit;
+  color: inherit;
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 6px;
+  min-width: 0;
+}
+.field input { width: 100%; font-variant-numeric: tabular-nums; }
+.field input:has(~ .step) { width: 64px; }
+.field select { width: 100%; }
+.panel .step {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  line-height: 1;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.field-note { color: var(--muted); white-space: nowrap; }
+.panel .field-hint { grid-column: 2; color: var(--muted); font-size: 11px; }
+
+.dataset-details p + p { margin-top: 4px; }
+.dataset-details .retired { padding-left: 8px; border-left: 3px solid var(--warn); }
+
+.inputs ol { margin: 2px 0 0; padding: 0; list-style: none; }
+.inputs li { display: flex; align-items: center; gap: 4px; padding: 2px 0; }
+.inputs li.is-off p { color: var(--muted); }
+.panel .input-off { font-size: 11px; font-style: italic; }
+.input-text { flex: 1; min-width: 0; }
+.panel .inputs button { flex: none; width: 24px; height: 24px; padding: 0; line-height: 1; }
+
+@container editor (max-width: 639.98px) {
+  .inspector { inset: auto 0 0; width: auto; max-height: 60%; border-width: 1px 0 0; border-radius: 8px 8px 0 0; }
+}
+
+/* Easier to hit with a finger */
+@media (any-pointer: coarse) {
+  .grip { padding: 10px 12px; }
+  .panel .palette-fold { padding-block: 10px; }
+  .panel .palette-modules button { padding: 4px 8px; }
+  .panel .inspector-actions button { padding: 5px 12px; }
+  .panel .step, .panel .inputs button { width: 32px; height: 32px; }
+  /* Safari on a phone zooms in on anything smaller */
+  .field input, .field select { font-size: 16px; }
+}

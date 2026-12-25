@@ -8,7 +8,7 @@ export const scaleModule: ModuleDefinition = {
   description: "Multiplies every sample.",
   ports: through,
   params: [
-    { name: "factor", label: "Factor", type: "number", default: 1, description: "What to multiply by." },
+    { name: "factor", label: "Factor", type: "number", default: 1, step: 0.1, description: "What to multiply by." },
   ],
   complex: true,
   label: (step) => `× ${plain(step.params.factor)}`,

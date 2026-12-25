@@ -80,6 +80,8 @@ export interface ParamDefinition {
   type: "number" | "integer" | "enum" | "time" | "dataset";
   default: ParamValue;
   min?: number;
+  /** How much one press of an arrow key changes it; 1 if absent. */
+  step?: number;
   /** Choices, for an enum. */
   options?: string[];
   description: string;

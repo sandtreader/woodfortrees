@@ -9,7 +9,7 @@ export const detrendModule: ModuleDefinition = {
   description: "Takes away a straight slope, from nothing at the first sample to the full amount at the last.",
   ports: through,
   params: [
-    { name: "amount", label: "Amount", type: "number", default: 0, description: "Rise to take away from first sample to last. Can be negative." },
+    { name: "amount", label: "Amount", type: "number", default: 0, step: 0.1, description: "Rise to take away from first sample to last. Can be negative." },
   ],
   label: (step) => `detrend ${plain(step.params.amount)}`,
   run: (inputs, params) =>

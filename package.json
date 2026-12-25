@@ -24,6 +24,8 @@
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
+    "@sandtreader/collab": "0.1.5",
+    "@xyflow/react": "13.1.0",
     "astro": "^7.5.3",
     "d3-scale": "^4.0.3",
     "react": "^19.3.1",
