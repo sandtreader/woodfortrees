@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Dataset, Graph, Issue, NodeResult } from "../../src/engine";
-import { creditsFor, summarise } from "../../src/app/summary";
+import { creditsFor, sourcesOf, summarise } from "../../src/app/summary";
 import type { Catalogue } from "../../src/model/catalogue";
 import { series } from "../chart/helpers";
 
@@ -65,6 +65,13 @@ describe("who to credit", () => {
     expect(credits("gistemp", "gistemp-dts", "rss")).toEqual(["NASA"]);
     expect(credits("gistemp", "rss", "gistemp")).toEqual(["NASA", "RSS"]);
     expect(credits("rss")).toEqual([]);
+  });
+
+  it("has every dataset once, for those who want them all", () => {
+    const nodes = ["mix", "gistemp-dts", "gistemp"].map((id) => ({ id, type: "dataset", params: { id } }));
+    const edges = nodes.map(({ id }, order) => ({ id: `${id}-g`, source: id, target: "g", order }));
+    const graph = { nodes: [...nodes, { id: "g", type: "graph", params: {} }], edges };
+    expect(sourcesOf(graph, catalogue).map((e) => e.id)).toEqual(["gistemp", "rss", "gistemp-dts"]);
   });
 
   it("is the providers of an average's sources, and nobody for one we don't know", () => {

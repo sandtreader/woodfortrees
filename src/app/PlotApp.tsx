@@ -9,11 +9,13 @@ import type { Catalogue, CatalogueEntry } from "../model/catalogue";
 import { readDocument, toDocument } from "../model/document";
 import type { Notice } from "../model/read-address";
 import { createStore } from "../model/store";
+import { writeAddress } from "../model/write-address";
 import { keepAddress } from "./address-bar";
 import "./app.css";
 import { createData } from "./data";
+import { ExportMenu } from "./ExportMenu";
 import { Split } from "./Split";
-import { creditsFor, summarise } from "./summary";
+import { creditsFor, sourcesOf, summarise } from "./summary";
 
 // Much of the app's size, and most people only look at a graph
 const Editor = lazy(() => import("../graph/Editor").then((m) => ({ default: m.Editor })));
@@ -67,8 +69,12 @@ function Plot({ catalogue }: { catalogue: Catalogue }) {
   // The address is no longer what is drawn once it has been edited, and the nodes show their own problems
   const shown = [...(store.canUndo ? [] : notices), ...(editing ? [] : problems.map((message) => ({ message })))];
 
+  const about = () => ({
+    address: `${location.origin}/plot/${writeAddress(graph)}`, made: new Date(), sources: sourcesOf(graph, catalogue),
+  });
+
   return (
-    <div className="app">
+    <div className={editing ? "app is-editing" : "app"}>
       <header>
         <a className="home" href="/">Wood for Trees</a>
         {editing && (
@@ -78,6 +84,7 @@ function Plot({ catalogue }: { catalogue: Catalogue }) {
           </>
         )}
         <button type="button" onClick={() => setAsTable(!asTable)}>{asTable ? "Chart" : "Table"}</button>
+        <ExportMenu datasets={loading ? [] : datasets} about={about} />
         <button type="button" onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</button>
       </header>
       <Notices notices={shown} />

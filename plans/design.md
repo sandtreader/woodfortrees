@@ -109,7 +109,7 @@ its order, which sets the order of curves and colours. All edits go through one
 store as `Change` objects, which gives undo now and collaboration later. Results
 are never stored.
 
-The file format follows SynFlo's patch file, with `"woodfortrees": 1`.
+There are no files to save or open: the address holds the whole graph.
 
 ## Server data
 
@@ -237,7 +237,7 @@ How a graph becomes an address:
 - Two nodes that are the same become one, unless that would change the chart or lose a
   node that isn't wired in yet.
 - Only the layout is lost, so someone else sees the graph tidied. The browser keeps the
-  layout with the page, for a reload or Back, and files keep it too.
+  layout with the page, for a reload or Back.
 
 In the app:
 
@@ -248,8 +248,7 @@ In the app:
 - Reloading keeps the editor open. Someone else following the link sees the chart.
 - An address can come from anyone, so the engine has limits: 100 curves into a node, and
   20 million samples in the whole graph.
-- `/graph/`, `/data/` and `/audio/` are 410 Gone. The app exports SVG, PNG and CSV, marked
-  with the site name.
+- `/graph/`, `/data/` and `/audio/` are 410 Gone. The app has Export instead.
 
 ### Where results will differ from the old site
 
@@ -290,6 +289,20 @@ address looks no different from a new one.
 - A line under the chart credits each provider and links to its terms.
 - The editor loads only when it is opened, so links to a graph stay light. `/plot/`
   with no graph opens it at once.
+
+### Export
+
+An Export button offers PNG, SVG and CSV. The browser makes them, and nothing goes to
+the server. Each has the graph's address and the date in it, as the data changes from
+month to month, and says where the data came from.
+
+- **SVG and PNG** are a picture to put on a page: the chart at 1200 × 600, the legend
+  above it and the credits below, always in the light colours and at the same size
+  whatever the window. A PNG has twice the pixels, to stay sharp. An address too long for
+  one line gives way to the site's name, though an SVG still has it in its description.
+- **CSV** has a row for each time and a column for each curve, to 12 figures, blank where
+  there is no sample. Times are as in ISO 8601, such as `1979-01`. Lines at the top that
+  start with `#` give each dataset's source, terms and citation, as the old site's did.
 
 ### Editing
 
@@ -354,7 +367,7 @@ is in v1.
 
 ```
 src/engine/    datasets, axes, modules, evaluation
-src/model/     document, store, file format, addresses
+src/model/     document, store, addresses
 src/graph/     node editor
 src/chart/     chart and export
 src/panels/    palette, Inspector, toolbar
@@ -384,5 +397,5 @@ Each step starts with failing tests, and stops for review before any commit.
 3. **Viewer:** the Astro shell, and old URLs to a chart. This already does the main
    job of the old site.
 4. **Editor:** node graph, palette, Inspector, undo.
-5. **Release:** new URLs, export, files, the home, tutorial, notes and References
-   pages, redirects, then the switch on the server.
+5. **Release:** new URLs, export, the home, tutorial, notes and References pages,
+   redirects, then the switch on the server.

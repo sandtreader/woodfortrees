@@ -180,6 +180,40 @@ function curve({ axis, values }: Dataset, layout: ChartLayout): string {
 
 const tenths = (px: number) => Math.round(px * 10) / 10;
 
+export interface Line {
+  kind: "grid" | "axis";
+  x1: number;
+  x2: number;
+  y1: number;
+  y2: number;
+}
+
+export interface Label {
+  text: string;
+  x: number;
+  /** Of the line that the letters stand on. */
+  y: number;
+  anchor: "start" | "middle" | "end";
+}
+
+/** Everything but the curves, for text of 12 px. */
+export function frameOf({ kind, plot, xTicks, yTicks, unit, zero }: ChartLayout): { lines: Line[]; labels: Label[] } {
+  const { left, top, right, bottom } = plot;
+  const across = (kind: Line["kind"], y: number): Line => ({ kind, x1: left, x2: right, y1: y, y2: y });
+  const upright = (kind: Line["kind"], x: number): Line => ({ kind, x1: x, x2: x, y1: top, y2: bottom });
+  const lines = [...yTicks.map((tick) => across("grid", tick.at)), ...xTicks.map((tick) => upright("grid", tick.at))];
+  if (zero !== undefined) lines.push(across("axis", zero));
+  lines.push(upright("axis", left), across("axis", bottom));
+
+  const labels: Label[] = [
+    ...yTicks.map(({ at, label }): Label => ({ text: label, x: left - 8, y: at + 4.2, anchor: "end" })),
+    ...xTicks.map(({ at, label }): Label => ({ text: label, x: at, y: bottom + 18, anchor: "middle" })),
+  ];
+  if (unit) labels.push({ text: unit, x: 6, y: 14, anchor: "start" });
+  if (kind === "frequency") labels.push({ text: "Harmonic", x: (left + right) / 2, y: bottom + 37, anchor: "middle" });
+  return { lines, labels };
+}
+
 /** What the chart says at one place along it. */
 export interface Reading {
   /** px */

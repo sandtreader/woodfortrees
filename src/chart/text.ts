@@ -45,9 +45,18 @@ export function timeText(axis: Axis, i: number): string {
 /** Names places as finely as the finest of these axes needs, so that "2001" and "Feb 2001" don't mix. */
 export function placeNamer(axes: Axis[]): (place: number) => string {
   if (axes[0]?.kind === "frequency") return (place) => `Harmonic ${place}`;
-  const detail = Math.max(...axes.map(detailOf));
+  const detail = finest(axes);
   return (place) => dateText(new Date(place), detail);
 }
+
+/** The same for programs to read: times as in ISO 8601, such as "2001-02", and harmonics as plain numbers. */
+export function isoNamer(axes: Axis[]): (place: number) => string {
+  if (axes[0]?.kind === "frequency") return String;
+  const detail = finest(axes);
+  return (place) => isoText(new Date(place), detail);
+}
+
+const finest = (axes: Axis[]) => Math.max(...axes.map(detailOf));
 
 function detailOf(axis: Axis): number {
   if (axis.kind === "frequency") return DETAIL.year;
@@ -75,6 +84,13 @@ function dateText(date: Date, detail: number): string {
   if (detail === DETAIL.month) return month;
   const day = `${date.getUTCDate()} ${month}`;
   return detail === DETAIL.day ? day : `${day} ${clockText(date, detail)}`;
+}
+
+function isoText(date: Date, detail: number): string {
+  const day = date.toISOString().split("T")[0]!;
+  if (detail === DETAIL.year) return day.slice(0, -6);
+  if (detail === DETAIL.month) return day.slice(0, -3);
+  return detail === DETAIL.day ? day : `${day}T${clockText(date, detail)}Z`;
 }
 
 function clockText(date: Date, detail: number): string {

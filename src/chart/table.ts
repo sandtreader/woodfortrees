@@ -9,8 +9,8 @@ export interface TableRow {
 }
 
 /** A row for each time, or harmonic, in any of the datasets. */
-export function tableRows(datasets: Dataset[]): TableRow[] {
-  const name = placeNamer(datasets.map((d) => d.axis));
+export function tableRows(datasets: Dataset[], namer = placeNamer): TableRow[] {
+  const name = namer(datasets.map((d) => d.axis));
   const next = datasets.map(() => 0);
   const placeOfNext = (d: Dataset, k: number) => (next[k]! < d.values.length ? placeAt(d.axis, next[k]!) : Infinity);
   const rows: TableRow[] = [];

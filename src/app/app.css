@@ -20,9 +20,26 @@ button:disabled { opacity: 0.45; cursor: default; }
 .app > footer { color: var(--muted); font-size: 12px; }
 .app > footer a { color: inherit; }
 
+.export-menu {
+  inset: 46px 16px auto auto;
+  margin: 0;
+  padding: 6px;
+  max-width: 14rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+.export-menu button { display: block; width: 100%; border-color: transparent; text-align: left; }
+.export-menu button:hover { border-color: var(--accent); }
+.export-menu p { margin: 6px 10px; font-size: 13px; }
+
 @media (max-width: 480px) {
   .app > header { gap: 4px; }
   .app > header button { padding: 3px 7px; }
+  /* There isn't room for it as well as Undo and Redo */
+  .app.is-editing .export { display: none; }
 }
 
 .notices {

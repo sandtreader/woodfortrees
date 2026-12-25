@@ -1,7 +1,7 @@
 import { Fragment, memo, useMemo, useState, type FocusEvent, type KeyboardEvent, type PointerEvent } from "react";
 import { legend, type Dataset } from "../engine";
 import { Key } from "./Key";
-import { dotsAt, layoutChart, nextSample, readingAt, type ChartLayout, type Reading } from "./layout";
+import { dotsAt, frameOf, layoutChart, nextSample, readingAt, type ChartLayout, type Reading } from "./layout";
 import { curveStyle, seriesColour } from "./style";
 import "./chart.css";
 
@@ -98,28 +98,12 @@ function describe(datasets: Dataset[], layout: ChartLayout): string {
 
 /** Everything that stays put as the pointer moves. */
 const Drawing = memo(function Drawing({ layout }: { layout: ChartLayout }) {
-  const { kind, plot, xTicks, yTicks, unit, zero, curves } = layout;
-  const { left, top, right, bottom } = plot;
+  const { lines, labels } = frameOf(layout);
   return (
     <>
-      {yTicks.map(({ at, label }) => (
-        <Fragment key={at}>
-          <line className="chart-grid" x1={left} x2={right} y1={at} y2={at} />
-          <text x={left - 8} y={at} dy="0.35em" textAnchor="end">{label}</text>
-        </Fragment>
-      ))}
-      {xTicks.map(({ at, label }) => (
-        <Fragment key={at}>
-          <line className="chart-grid" x1={at} x2={at} y1={top} y2={bottom} />
-          <text x={at} y={bottom + 18} textAnchor="middle">{label}</text>
-        </Fragment>
-      ))}
-      {zero !== undefined && <line className="chart-axis" x1={left} x2={right} y1={zero} y2={zero} />}
-      <line className="chart-axis" x1={left} x2={left} y1={top} y2={bottom} />
-      <line className="chart-axis" x1={left} x2={right} y1={bottom} y2={bottom} />
-      {unit && <text x={6} y={14}>{unit}</text>}
-      {kind === "frequency" && <text x={(left + right) / 2} y={bottom + 37} textAnchor="middle">Harmonic</text>}
-      {curves.map((path, n) => path && <path key={n} className="curve" d={path} style={curveStyle(n)} />)}
+      {lines.map(({ kind, ...ends }, i) => <line key={i} className={`chart-${kind}`} {...ends} />)}
+      {labels.map(({ text, x, y, anchor }, i) => <text key={i} x={x} y={y} textAnchor={anchor}>{text}</text>)}
+      {layout.curves.map((path, n) => path && <path key={n} className="curve" d={path} style={curveStyle(n)} />)}
     </>
   );
 });

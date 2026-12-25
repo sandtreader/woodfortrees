@@ -27,14 +27,18 @@ export function summarise(graph: Graph, results: Map<string, NodeResult>): Summa
   };
 }
 
-/** One dataset from each provider whose data is drawn. An average has its sources in its place. */
-export function creditsFor(graph: Graph, catalogue: Catalogue): CatalogueEntry[] {
+/** The datasets that are drawn, each once. An average has its sources in its place. */
+export function sourcesOf(graph: Graph, catalogue: Catalogue): CatalogueEntry[] {
   const find = (id: string) => catalogue.datasets.filter((d) => d.id === id);
-  const entries = drawnNodes(graph)
+  return [...new Set(drawnNodes(graph)
     .filter((n) => n.type === "dataset")
     .flatMap((n) => find(String(n.params.id)))
-    .flatMap((entry) => (entry.sources ? entry.sources.flatMap(find) : [entry]));
-  return [...new Map(entries.map((e) => [e.provider, e])).values()];
+    .flatMap((entry) => (entry.sources ? entry.sources.flatMap(find) : [entry])))];
+}
+
+/** One dataset from each provider whose data is drawn. */
+export function creditsFor(graph: Graph, catalogue: Catalogue): CatalogueEntry[] {
+  return [...new Map(sourcesOf(graph, catalogue).map((e) => [e.provider, e])).values()];
 }
 
 /** The Graph and every node that feeds it. */
