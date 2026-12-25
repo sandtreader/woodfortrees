@@ -99,7 +99,8 @@ export interface Issue {
 }
 
 export interface RunContext {
-  dataset(id: string): Dataset | "loading" | "unknown";
+  /** "unavailable" if there is such a dataset, but we can't get its data. */
+  dataset(id: string): Dataset | "loading" | "unavailable" | "unknown";
 }
 
 export interface ModuleOutput {

@@ -1,0 +1,87 @@
+.chart {
+  position: relative;
+  background: var(--surface);
+}
+.chart > svg {
+  display: block;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  /* Sideways drags move the crosshair, but the page still scrolls */
+  touch-action: pan-y pinch-zoom;
+}
+.chart > svg:focus-visible { outline-offset: -2px; }
+.chart text { fill: var(--muted); }
+.chart-grid, .chart-axis, .chart-crosshair { stroke-width: 1px; shape-rendering: crispEdges; }
+.chart-grid { stroke: var(--grid); }
+.chart-axis { stroke: var(--axis); }
+.chart-crosshair { stroke: var(--muted); }
+.curve, .chart-key line {
+  fill: none;
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.chart-dot { stroke: var(--surface); stroke-width: 2px; }
+
+.chart-tooltip {
+  position: absolute;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 8px;
+  overflow: hidden;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.chart-tooltip-label { grid-column: 1 / -1; }
+.chart-tooltip strong { color: var(--ink); font-weight: 600; }
+.chart-tooltip-name { overflow: hidden; text-overflow: ellipsis; }
+
+.chart-key { flex: none; }
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.chart-legend li { display: flex; align-items: center; gap: 8px; }
+
+.chart-table {
+  overflow: auto;
+  max-height: 70vh;
+  background: var(--surface);
+  font-size: 13px;
+}
+/* Collapsed borders would scroll away from under the sticky header */
+.chart-table table { border-collapse: separate; border-spacing: 0; }
+.chart-table th, .chart-table td {
+  padding: 3px 12px;
+  border-bottom: 1px solid var(--grid);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.chart-table th { color: var(--muted); font-weight: normal; }
+.chart-table th:first-child { text-align: left; white-space: nowrap; }
+.chart-table thead th {
+  position: sticky;
+  top: 0;
+  border-bottom-color: var(--axis);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  vertical-align: bottom;
+}
+.chart-table p { margin: 0; padding: 8px 12px; color: var(--muted); }
+.chart-table button { margin-right: 10px; color: var(--ink); }

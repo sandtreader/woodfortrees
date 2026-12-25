@@ -1,0 +1,9 @@
+---
+// Every address under /plot/ gets this page. The app reads the rest of the address itself.
+import { PlotApp } from "../../app/PlotApp";
+import Page from "../../layouts/Page.astro";
+---
+
+<Page title="Graph">
+  <PlotApp client:only="react" />
+</Page>

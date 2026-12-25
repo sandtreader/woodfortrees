@@ -1,0 +1,22 @@
+---
+import "../styles/site.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = "Interactive graphs of climate and other time series" } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title ? `${title} · Wood for Trees` : "Wood for Trees"}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -19,6 +19,12 @@ describe("dataset", () => {
       issues: [{ severity: "error", message: expect.stringContaining("hadcrut9") }],
     });
   });
+
+  it("says when its data can't be had for now", () => {
+    const { outputs, issues } = run("dataset", [], { id: "wti2" }, { dataset: () => "unavailable" });
+    expect(outputs).toEqual([]);
+    expect(issues).toEqual([{ severity: "error", message: expect.stringMatching(/wti2.*later/) }]);
+  });
 });
 
 describe("test-signal", () => {

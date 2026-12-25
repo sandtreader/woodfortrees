@@ -15,6 +15,10 @@ export const datasetModule: ModuleDefinition = {
     const id = String(params.id);
     const found = context.dataset(id);
     if (found === "loading") return { outputs: [], issues: [{ severity: "pending", message: "The data is still loading." }] };
+    if (found === "unavailable") {
+      const message = `The data for “${id}” isn't available just now, so try again later.`;
+      return { outputs: [], issues: [{ severity: "error", message }] };
+    }
     if (found === "unknown") {
       return { outputs: [], issues: [{ severity: "error", message: `There is no dataset called “${id}”, so choose another.` }] };
     }

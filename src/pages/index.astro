@@ -1,0 +1,24 @@
+---
+// A stand-in until the real home page is written
+import Page from "../layouts/Page.astro";
+
+const samples = [
+  ["The WoodForTrees Temperature Index, WTI2", "wti2/mean:12/plot/wti2/trend"],
+  ["Four global temperature series compared", "gistemp/from:1979/offset:-0.42/mean:12/plot/hadcrut5gl/from:1979/offset:-0.35/mean:12/plot/rss/offset:-0.14/mean:12/plot/uah/offset:0.14/mean:12"],
+  ["CO2 at Mauna Loa, and its annual mean", "esrl-co2/plot/esrl-co2/mean:12"],
+  ["The annual cycle in CO2, as a spectrum", "esrl-co2/detrend:115/window/fourier/magnitude/from:2/to:100"],
+  ["Sunspots since 1749", "sidc-ssn/plot/sidc-ssn/mean:132"],
+  ["Arctic sea ice", "nsidc-seaice-n/plot/nsidc-seaice-n/mean:12"],
+  ["Solar irradiance, daily", "tsi/plot/tsi/mean:365"],
+];
+---
+
+<Page>
+  <main style="max-width: 40rem; margin: 3rem auto; padding: 0 1rem">
+    <h1>Wood for Trees</h1>
+    <p>The new site is being built. These graphs work already, and so do old <code>/plot/</code> addresses:</p>
+    <ul>
+      {samples.map(([name, path]) => <li><a href={`/plot/${path}`}>{name}</a></li>)}
+    </ul>
+  </main>
+</Page>

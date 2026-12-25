@@ -6,13 +6,27 @@
   "description": "Interactive analysis of climate and other time series, in the browser",
   "type": "module",
   "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "fetch": "python3 fetch/fetch.py datasets",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:fetch": "python3 -m unittest discover -s fetch/tests -t fetch"
   },
   "devDependencies": {
+    "@types/d3-scale": "^4.0.9",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^5.9.3",
     "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "@astrojs/react": "^7.1.11",
+    "astro": "^7.5.3",
+    "d3-scale": "^4.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }

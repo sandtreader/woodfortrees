@@ -13,8 +13,8 @@
     "isolatedModules": true,
     "jsx": "react-jsx",
     "noEmit": true,
-    "types": []
+    "types": ["astro/client"]
   },
-  "include": ["src", "tests", "vitest.config.ts"],
+  "include": ["src", "tests", "*.config.ts", "scripts"],
   "exclude": ["node_modules", "dist"]
 }

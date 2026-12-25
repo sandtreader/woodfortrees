@@ -158,7 +158,7 @@ All checked on 2026-12-25.
 | Solar (community composite, G. Kopp) | none | New. Measured, daily from 1978, updated about once a year; ends March 2025 |
 | BEST | `best`, `best-upper`, `best-lower` | New address. Still ends in December 2024, so shows as late |
 | WTI2 | none | New, live (see below) |
-| HadCRUT3, 4 | `hadcrut3*`, `hadcrut4*` | Retired, offers HadCRUT 5 |
+| HadCRUT3, 4 | `hadcrut3*`, `hadcrut4*` | Retired, offers HadCRUT 5, except for `hadcrut4tr` as there is no tropical HadCRUT 5 |
 | CRUTEM3, 4 | `crutem3*`, `crutem4*` | Retired, offers CRUTEM5 |
 | HadSST2, 3 | `hadsst2*`, `hadsst3*` | Retired, offers HadSST4 |
 | UAH 5.6, 6.0 | `uah5`, `uah6`, `uah5-land`, `uah6-land` | Retired, offers 6.1 |
@@ -200,8 +200,11 @@ Reading old URLs:
 - `gistemp-land` still means `gistemp-dts`.
 - A `from` and `to` side by side become one Range. Decimal years still work.
 - `wti`, `jisao-pdo` and `pmod` are not drawn; a notice offers their replacements.
+- Retired datasets are drawn, with a notice that says when they end and links to
+  the same graph with the successor.
 - Covid tags, and any unknown source or step, give a notice, and the rest of the
   graph still draws.
+- Curves that start with the same steps share nodes.
 
 ### Where results will differ from the old site
 
@@ -231,6 +234,12 @@ The References page will list these, linked from any graph opened from an old UR
 - The legend comes from each dataset's history, e.g. "GISTEMP · from 1979 ·
   mean 12".
 - Time and frequency data can't share a chart; the Graph node says so.
+- Eight curve colours, chosen to stay distinct for colour-blind readers, in light
+  and dark. From the ninth curve they repeat with dashes; some of the old site's
+  graphs have ten.
+- The pointer, a finger or the arrow keys read every curve's value at once. A
+  Table button shows the same numbers as text.
+- A line under the chart credits each provider and links to its terms.
 
 ## Site
 
@@ -287,6 +296,7 @@ src/panels/    palette, Inspector, toolbar
 src/app/       startup, catalogue loading
 src/pages/     Astro pages: home, tutorial, notes, references, plot
 src/content/   Paul's notes
+scripts/       dev server that serves /plot/ and /datasets/ as Apache will
 fetch/         Python fetcher and its tests
 tests/
 ```
