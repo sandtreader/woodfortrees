@@ -1,0 +1,289 @@
+# WoodForTrees refresh: design
+
+Agreed 2026-12-25. Goals are in [outline.md](outline.md); this is
+how to build it.
+
+## Decisions taken
+
+- TypeScript throughout, including the engine. Python for fetching data.
+- Data is fetched on the server and served as static files. Most sources send
+  no CORS header, so browsers can't read them directly.
+- Old `/plot/` URLs keep working and show corrected results.
+- Old versioned tags stay on their own data and link to the newest version.
+- WTI is replaced by a new index, WTI2. The old `wti` is not supported.
+- Lengths such as `mean:12` count samples, whatever the time unit.
+- Any input takes several connections, which combine. There is no Combine node.
+- Averages accept gaps if at least half the samples are present.
+- The chart sits above the node graph.
+- Astro wraps the app, with separate tutorial, notes and references pages.
+- Left out of v1: collaboration (planned later), audio, Covid data.
+
+## Datasets
+
+```ts
+interface Dataset {
+  sourceId: string;        // catalogue id
+  name: string;
+  valueUnit?: string;      // "°C", "ppm"
+  sourceUrl?: string;
+  referenceUrl?: string;
+  axis: Axis;
+  values: Float64Array;    // NaN = no data
+  imag?: Float64Array;     // after Fourier only
+  history: Step[];         // what has been done, for the legend
+}
+
+type Axis =
+  | { kind: "calendar"; start: number; step: number }  // whole months since year 0
+  | { kind: "fixed"; start: number; step: number }     // ms since 1970, UTC
+  | { kind: "explicit"; times: Float64Array }          // ms since 1970, UTC
+  | { kind: "frequency"; time: Axis };                 // harmonics; the axis to go back to
+```
+
+- **Calendar** covers months, quarters and years, which vary in length.
+- **Fixed** covers weeks down to milliseconds.
+- **Explicit** is for uneven samples, such as prices that skip nights and
+  weekends. `mean:12` is then 12 trading days, which is what people expect.
+- A sample's time is the start of its period. All times are UTC.
+- Datasets are never changed in place; each step returns a new one.
+- Modules use the axis only through a few functions (`timeAt`, `slice`,
+  `every`), so a new kind of axis doesn't touch them.
+
+### Gaps
+
+Gaps stay in place as NaN, so nothing shifts in time.
+
+| Step | With gaps |
+|---|---|
+| Mean, Isolate, Compress | Average what is there; NaN if under half the samples are present |
+| Trend, Normalise, Baseline | Ignore gaps |
+| Derivative | NaN if either sample is missing |
+| Integral | Carry the total past the gap |
+| Fourier | Fill by straight line, with a warning on the node |
+
+## Modules
+
+| Group | Modules |
+|---|---|
+| Source | Dataset, Test signal |
+| Select | Range (from, to), Last, Every |
+| Transform | Scale, Offset, Baseline*, Normalise, Detrend, Derivative, Integral, Log |
+| Averaging | Mean, Isolate, Compress |
+| Across datasets | Average* |
+| Trend | Linear trend |
+| Fourier | Fourier, Inverse, Low-pass, High-pass, Magnitude, Window |
+| Output | Graph |
+
+\* New. All the others apply the old steps.
+
+- **Baseline** subtracts each dataset's own mean over a chosen period. One
+  shared Offset can't line up several datasets, since each needs its own.
+- **Average** turns several datasets into one, over the samples they share. They
+  must have the same unit and step.
+- **Linear trend** fits against time, not sample number. It gives its slope per
+  year or decade (or per hour and so on for short spans) in the legend.
+- The Inspector shows the length of a sample count when it is clear, e.g.
+  "12 samples = 1 year".
+
+Each module is one file holding its definition (ports, params, description) and
+a pure function `(inputs: Dataset[], params) => Dataset[]`. The palette and
+Inspector are built from the definitions, as in SynFlo.
+
+## Engine
+
+- Works back from the Graph node and caches each node's result. A result is
+  reused until the node's params or inputs change.
+- Never throws. Problems become issues shown on the node, and the rest of the
+  graph still draws.
+- Imports nothing from the UI, so it also runs under Node for tests.
+
+## Document
+
+A flat map of `node` and `edge` entities, as SynFlo shares through
+`@sandtreader/collab`. Each edge stores its order, which sets the order of
+curves and colours. All edits go through one store as `Change` objects, which
+gives undo now and collaboration later. Results are never stored.
+
+The file format follows SynFlo's patch file, with `"woodfortrees": 1`.
+
+## Server data
+
+What we know about each dataset is kept by hand in `fetch/sources.json`: name,
+group, units, source and reference URLs, citation, terms of use, successor and
+old tags. The app and the References page both use it.
+
+A Python cron job, standard library only, writes:
+
+- `/datasets/catalogue.json`: the above, plus each dataset's span, last update
+  and status (live, late or frozen).
+- `/datasets/<id>.json`: the axis and values.
+
+These sit in their own directory on the server, outside the site's, because
+publishing with `rsync --delete` would otherwise remove them. They aren't under
+`/data/`, which is an old path that is going away.
+
+Rules for the fetcher:
+
+- One small parser per source format, tested on saved samples.
+- If a fetch fails, or the data gets shorter or ends earlier, keep the last good
+  file and report it.
+- Judge lateness by the last sample, not the file date. HadCRUT 5.0.2.0 was
+  rewritten this month but ends in February 2025.
+
+### Sources
+
+| Data | Old tags | Plan |
+|---|---|---|
+| GISTEMP, RSS, SIDC sunspots | `gistemp`, `gistemp-dts`, `rss`, `rss-land`, `sidc-ssn` | Live, same source |
+| CO2 | `esrl-co2` | Live, new NOAA URL |
+| Sea ice | `nsidc-seaice-n`, `-s` | Live, now v4 over https |
+| UAH 6.1 | `uah`, `uah-land` | Live. Unversioned tags follow the newest |
+| UAH 5.6, 6.0 | `uah5`, `uah6`, `uah5-land`, `uah6-land` | Frozen, successor 6.1 |
+| HadCRUT 5.1 | none | New, live |
+| HadCRUT3, 4 | `hadcrut3*`, `hadcrut4*` | Frozen, successor HadCRUT 5.1 |
+| CRUTEM3, 4 | `crutem3*`, `crutem4*` | Frozen, successor CRUTEM5 |
+| HadSST2, 3 | `hadsst2*`, `hadsst3*` | Frozen, successor HadSST4 (URL to find) |
+| PDO | `jisao-pdo` | Frozen, successor NOAA NCEI PDO |
+| AMO | `esrl-amo` | Frozen; last updated October 2024 |
+| BEST | `best`, `best-upper`, `best-lower` | The known file ends December 2024; look for a newer one |
+| PMOD solar | `pmod` | Frozen at our 2017 copy, unless a new source turns up |
+| WTI2 | none | New, live (see below) |
+| WTI | `wti` | Not supported; offers WTI2 |
+
+The frozen data goes in this repo under `data/archive/`. The old copies in
+`world.wft/datasets` are ignored by git there, so this should be done early.
+
+### WTI2
+
+The mean of HadCRUT 5.1, GISTEMP, RSS and UAH 6.1, each first shifted to average
+zero over 1981–2010. It covers only the months all four have, so it starts in
+January 1979 and ends with the slowest source.
+
+The old WTI used fixed offsets that assumed UAH averaged zero over 1981–2010. UAH
+now averages −0.14 there, because its own baseline moved to 1991–2020. HadCRUT4,
+another of its sources, ended in 2021.
+
+The fetcher calculates WTI2 and publishes it as a dataset. A sample graph builds
+the same thing from Baseline and Average, and a test checks that the two agree.
+WTI2 is also the default dataset, as WTI was.
+
+## URLs
+
+- **New graphs:** `/plot/#g=<compressed graph>`. The server never sees the graph.
+- **`/plot/...`:** Apache serves the app, which turns the path into a graph and
+  lays it out. The address changes to the new form on the first edit.
+- **`/graph/`, `/data/`, `/audio/`:** 410 Gone. The app exports SVG, PNG and CSV,
+  marked with the site name.
+
+Reading old URLs:
+
+- `gistemp-land` still means `gistemp-dts`.
+- A `from` and `to` side by side become one Range. Decimal years still work.
+- `wti` is not drawn. A notice says it has been replaced and offers WTI2.
+- Covid tags, and any unknown source or step, give a notice, and the rest of the
+  graph still draws.
+
+### Where results will differ from the old site
+
+| Old behaviour | Now |
+|---|---|
+| Missing months dropped, so later data moved earlier (CRUTEM3v-sh by 4.25 years) | Gaps kept |
+| `mean`, `isolate` and `trend` assumed months, so were wrong after `compress` or `every` | Use the real step |
+| `mean` and `isolate` with an even count lost the last value | Kept |
+| `log` of zero or less gave 0 | A gap |
+| `wti` | Not drawn; WTI2 offered instead |
+| `noise` came from the C library | A different fixed sequence |
+
+The References page will list these, linked from any graph opened from an old URL.
+
+## UI
+
+- React, ReactFlow and Zustand, taking SynFlo's graph patterns. SynFlo's store
+  and editor are tied to audio, so this means adapting parts, not forking.
+- Delinya's plain CSS, colours and floating palettes. No MUI in v1.
+- Chart above and graph below, with a movable divider. Shared links open with
+  the chart filling the window and an Edit button.
+- The chart is our own SVG, with `d3-scale` for axes from seconds to centuries.
+  Long series are thinned to the lowest and highest value per pixel column.
+- The legend comes from each dataset's history, e.g. "GISTEMP · from 1979 ·
+  mean 12".
+- Time and frequency data can't share a chart; the Graph node says so.
+
+## Site
+
+Astro wraps the app. It is one package, one build and one domain, and the app is
+the page at `/plot/`:
+
+| Page | Contents |
+|---|---|
+| `/` | What the site is, a WTI2 chart, a button to open the app, the old "Beware sharp tools" warning, Paul's personal note, and a link to the Woodland Trust tip jar |
+| `/tutorial/` | The old Help and Examples, rewritten for the node graph |
+| `/notes/` | Paul's notes, one file each, so new ones are easy to add |
+| `/references/` | Dataset citations, how WTI2 and each module are calculated, differences from the old site, and the "not peer reviewed" note |
+| `/plot/` | The app |
+
+- The app is an ordinary React component that knows nothing about Astro.
+- Charts in the tutorial and notes are the app's own chart and engine, drawn live
+  in the page, each with a link that opens it in the app.
+- The References page is built from `fetch/sources.json` and the module
+  definitions, so it can't disagree with the app.
+- The app itself holds only short help: module descriptions, each dataset's
+  citation in the Inspector, sample graphs and an About box.
+- Astro, MDX and React only, with the app's CSS. No blog theme, Starlight or
+  Tailwind for so few pages.
+- Citations need looking up again. The old ones are out of date, and HadCRUT5,
+  CRUTEM5, HadSST4 and NCEI PDO are new.
+
+Notes carried over: trends, baselines, BEST, and UAH 6.0 against 5.6. The WTI note
+is rewritten for WTI2. The 2011 satellite update is only news, so it goes. Each note
+shows its date; for trends and baselines Paul will need to supply it, because git
+only goes back to when the site was imported in 2013.
+
+Dropped: news, Software (a GitHub link instead), Covid and the audio help.
+
+`/notes` keeps its address and its section ids, so links such as `/notes#trends`
+still work. `/help` and `/examples` redirect to the tutorial, `/credits` and
+`/software` to References.
+
+## Realtime data later
+
+The time axis, sample counts and thinned chart are designed to suit it. Still to
+add then: sources that push new samples, limits on how often the graph is
+recalculated, and a Resample module to match different time steps. None of that
+is in v1.
+
+## Layout
+
+```
+src/engine/    datasets, axes, modules, evaluation
+src/model/     document, store, file format, new and old URLs
+src/graph/     node editor
+src/chart/     chart and export
+src/panels/    palette, Inspector, toolbar
+src/app/       startup, catalogue loading
+src/pages/     Astro pages: home, tutorial, notes, references, plot
+fetch/         Python fetcher and its tests
+data/archive/  frozen datasets
+tests/
+```
+
+## Testing
+
+- **Engine:** results from the old `analyse` program, saved as fixtures, for
+  every step it gets right. It prints six digits, so compare to that. Hand-worked
+  cases for everything in the differences table.
+- **Old URLs:** the 69 `/plot/` links in the old site's own pages must all
+  open, with a notice for `wti` and Covid.
+- **Fetcher:** saved samples of each source, including broken and shortened ones.
+
+## Build order
+
+Each step starts with failing tests, and stops for review before any commit.
+
+1. **Engine:** axes, datasets, modules, evaluation. Plain TypeScript, no Astro yet.
+2. **Data:** archive the old files, then the fetcher and catalogue.
+3. **Viewer:** the Astro shell, and old URLs to a chart. This already does the main
+   job of the old site.
+4. **Editor:** node graph, palette, Inspector, undo.
+5. **Release:** new URLs, export, files, the home, tutorial, notes and References
+   pages, redirects, then the switch on the server.
