@@ -9,7 +9,10 @@ how to build it.
 - Data is fetched on the server and served as static files. Most sources send
   no CORS header, so browsers can't read them directly.
 - Old `/plot/` URLs keep working and show corrected results.
-- Old versioned tags stay on their own data and link to the newest version.
+- Old versioned tags stay on their own data and link to the newest version, for as
+  long as that data is still published.
+- We keep no snapshots. If a publisher takes a dataset down, we find a replacement
+  or mark it unsupported.
 - WTI is replaced by a new index, WTI2. The old `wti` is not supported.
 - Lengths such as `mean:12` count samples, whatever the time unit.
 - Any input takes several connections, which combine. There is no Combine node.
@@ -37,7 +40,8 @@ type Axis =
   | { kind: "calendar"; start: number; step: number }  // whole months since year 0
   | { kind: "fixed"; start: number; step: number }     // ms since 1970, UTC
   | { kind: "explicit"; times: Float64Array }          // ms since 1970, UTC
-  | { kind: "frequency"; time: Axis };                 // harmonics; the axis to go back to
+  | { kind: "frequency"; start: number; step: number;  // harmonics
+      total: number; time: Axis };                     // and the axis to go back to
 ```
 
 - **Calendar** covers months, quarters and years, which vary in length.
@@ -79,7 +83,7 @@ Gaps stay in place as NaN, so nothing shifts in time.
 - **Baseline** subtracts each dataset's own mean over a chosen period. One
   shared Offset can't line up several datasets, since each needs its own.
 - **Average** turns several datasets into one, over the samples they share. They
-  must have the same unit and step.
+  must have the same step. Mixed units of value get a warning.
 - **Linear trend** fits against time, not sample number. It gives its slope per
   year or decade (or per hour and so on for short spans) in the legend.
 - The Inspector shows the length of a sample count when it is clear, e.g.
@@ -115,7 +119,7 @@ old tags. The app and the References page both use it.
 A Python cron job, standard library only, writes:
 
 - `/datasets/catalogue.json`: the above, plus each dataset's span, last update
-  and status (live, late or frozen).
+  and status (live, late, or retired: published but no longer updated).
 - `/datasets/<id>.json`: the axis and values.
 
 These sit in their own directory on the server, outside the site's, because
@@ -130,32 +134,43 @@ Rules for the fetcher:
 - Judge lateness by the last sample, not the file date. HadCRUT 5.0.2.0 was
   rewritten this month but ends in February 2025.
 
+- The Met Office puts the version number in the address, and leaves old versions up
+  after they stop. So read the current version from each dataset's main page.
+- The last good file is only to ride out a fault. If a source has gone for good,
+  someone decides on a replacement or marks it unsupported.
+
 ### Sources
+
+All checked on 2026-12-25, apart from licences.
 
 | Data | Old tags | Plan |
 |---|---|---|
 | GISTEMP, RSS, SIDC sunspots | `gistemp`, `gistemp-dts`, `rss`, `rss-land`, `sidc-ssn` | Live, same source |
-| CO2 | `esrl-co2` | Live, new NOAA URL |
+| CO2 | `esrl-co2` | Live, new NOAA address |
 | Sea ice | `nsidc-seaice-n`, `-s` | Live, now v4 over https |
 | UAH 6.1 | `uah`, `uah-land` | Live. Unversioned tags follow the newest |
-| UAH 5.6, 6.0 | `uah5`, `uah6`, `uah5-land`, `uah6-land` | Frozen, successor 6.1 |
-| HadCRUT 5.1 | none | New, live |
-| HadCRUT3, 4 | `hadcrut3*`, `hadcrut4*` | Frozen, successor HadCRUT 5.1 |
-| CRUTEM3, 4 | `crutem3*`, `crutem4*` | Frozen, successor CRUTEM5 |
-| HadSST2, 3 | `hadsst2*`, `hadsst3*` | Frozen, successor HadSST4 (URL to find) |
-| PDO | `jisao-pdo` | Frozen, successor NOAA NCEI PDO |
-| AMO | `esrl-amo` | Frozen; last updated October 2024 |
-| BEST | `best`, `best-upper`, `best-lower` | The known file ends December 2024; look for a newer one |
-| PMOD solar | `pmod` | Frozen at our 2017 copy, unless a new source turns up |
+| HadCRUT 5.2, CRUTEM 5.2, HadSST 4.2 | none | New, live |
+| PDO (NOAA NCEI) | none | New, live |
+| Solar (community composite, G. Kopp) | none | New. Measured, daily from 1978, updated about once a year; ends March 2025 |
+| BEST | `best`, `best-upper`, `best-lower` | New address. Still ends in December 2024, so shows as late |
 | WTI2 | none | New, live (see below) |
-| WTI | `wti` | Not supported; offers WTI2 |
+| HadCRUT3, 4 | `hadcrut3*`, `hadcrut4*` | Retired, offers HadCRUT 5 |
+| CRUTEM3, 4 | `crutem3*`, `crutem4*` | Retired, offers CRUTEM5 |
+| HadSST2, 3 | `hadsst2*`, `hadsst3*` | Retired, offers HadSST4 |
+| UAH 5.6, 6.0 | `uah5`, `uah6`, `uah5-land`, `uah6-land` | Retired, offers 6.1 |
+| AMO | `esrl-amo` | Retired; last updated October 2024 |
+| PDO (JISAO) | `jisao-pdo` | Unsupported: no longer published. Offers the NOAA PDO |
+| PMOD solar | `pmod` | Unsupported: no longer found. Offers the new solar data |
+| WTI | `wti` | Unsupported, offers WTI2 |
 
-The frozen data goes in this repo under `data/archive/`. The old copies in
-`world.wft/datasets` are ignored by git there, so this should be done early.
+An unsupported tag is not drawn. A notice says why and offers the replacement, and
+the rest of the graph still draws. We don't swap one in silently, because they
+differ: the NOAA PDO has sat about 0.5 below JISAO's since 1990, and their
+correlation before 1950 is only 0.74.
 
 ### WTI2
 
-The mean of HadCRUT 5.1, GISTEMP, RSS and UAH 6.1, each first shifted to average
+The mean of HadCRUT 5, GISTEMP, RSS and UAH 6.1, each first shifted to average
 zero over 1981–2010. It covers only the months all four have, so it starts in
 January 1979 and ends with the slowest source.
 
@@ -179,7 +194,7 @@ Reading old URLs:
 
 - `gistemp-land` still means `gistemp-dts`.
 - A `from` and `to` side by side become one Range. Decimal years still work.
-- `wti` is not drawn. A notice says it has been replaced and offers WTI2.
+- `wti`, `jisao-pdo` and `pmod` are not drawn; a notice offers their replacements.
 - Covid tags, and any unknown source or step, give a notice, and the rest of the
   graph still draws.
 
@@ -191,7 +206,10 @@ Reading old URLs:
 | `mean`, `isolate` and `trend` assumed months, so were wrong after `compress` or `every` | Use the real step |
 | `mean` and `isolate` with an even count lost the last value | Kept |
 | `log` of zero or less gave 0 | A gap |
-| `wti` | Not drawn; WTI2 offered instead |
+| `trend` was two points, the second one sample past the end | A point for every sample, ending at the last |
+| `low-pass` and `high-pass` ran on data over time, giving nonsense | An error asks for Fourier first |
+| `inverse-fourier` ran after `from` or `to` had cut harmonics out, giving nonsense | An error suggests Low-pass or High-pass |
+| `wti`, `jisao-pdo`, `pmod` | Not drawn; replacements offered |
 | `noise` came from the C library | A different fixed sequence |
 
 The References page will list these, linked from any graph opened from an old URL.
@@ -232,7 +250,8 @@ the page at `/plot/`:
 - Astro, MDX and React only, with the app's CSS. No blog theme, Starlight or
   Tailwind for so few pages.
 - Citations need looking up again. The old ones are out of date, and HadCRUT5,
-  CRUTEM5, HadSST4 and NCEI PDO are new.
+  CRUTEM5, HadSST4, NCEI PDO and the solar composite are new. Check each one's terms
+  too: Berkeley Earth's is non-commercial (CC BY-NC).
 
 Notes carried over: trends, baselines, BEST, and UAH 6.0 against 5.6. The WTI note
 is rewritten for WTI2. The 2011 satellite update is only news, so it goes. Each note
@@ -263,7 +282,6 @@ src/panels/    palette, Inspector, toolbar
 src/app/       startup, catalogue loading
 src/pages/     Astro pages: home, tutorial, notes, references, plot
 fetch/         Python fetcher and its tests
-data/archive/  frozen datasets
 tests/
 ```
 
@@ -273,7 +291,7 @@ tests/
   every step it gets right. It prints six digits, so compare to that. Hand-worked
   cases for everything in the differences table.
 - **Old URLs:** the 69 `/plot/` links in the old site's own pages must all
-  open, with a notice for `wti` and Covid.
+  open, with a notice for unsupported tags.
 - **Fetcher:** saved samples of each source, including broken and shortened ones.
 
 ## Build order
@@ -281,7 +299,7 @@ tests/
 Each step starts with failing tests, and stops for review before any commit.
 
 1. **Engine:** axes, datasets, modules, evaluation. Plain TypeScript, no Astro yet.
-2. **Data:** archive the old files, then the fetcher and catalogue.
+2. **Data:** the fetcher and catalogue.
 3. **Viewer:** the Astro shell, and old URLs to a chart. This already does the main
    job of the old site.
 4. **Editor:** node graph, palette, Inspector, undo.
