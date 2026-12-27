@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { Logo } from "../../src/site/Logo";
 
 const layout = readFileSync("src/layouts/Page.astro", "utf8");
 
@@ -19,9 +21,13 @@ describe("the site's icons", () => {
   });
 });
 
-describe("the home page's title", () => {
-  it("has the logo before it, which screen readers pass over", () => {
+describe("the logo", () => {
+  it("is before the home page's title, and in the app's link to it", () => {
     expect(readFileSync("src/pages/index.astro", "utf8")).toMatch(/<h1[^>]*><Logo \/>\s*Seeing the Wood for Trees<\/h1>/);
-    expect(readFileSync("src/site/Logo.astro", "utf8")).toMatch(/<svg[^>]*aria-hidden="true"/);
+    expect(readFileSync("src/app/PlotApp.tsx", "utf8")).toMatch(/<a className="home" href="\/"><Logo \/>\s*Wood for Trees<\/a>/);
+  });
+
+  it("is passed over by screen readers, as the name is beside it", () => {
+    expect(renderToStaticMarkup(<Logo />)).toMatch(/^<svg[^>]*aria-hidden="true"/);
   });
 });

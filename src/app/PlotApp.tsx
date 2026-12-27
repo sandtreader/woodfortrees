@@ -10,6 +10,7 @@ import { readDocument, toDocument } from "../model/document";
 import type { Notice } from "../model/read-address";
 import { createStore } from "../model/store";
 import { writeAddress } from "../model/write-address";
+import { Logo } from "../site/Logo";
 import { keepAddress } from "./address-bar";
 import "./app.css";
 import { ExportMenu } from "./ExportMenu";
@@ -70,7 +71,7 @@ function Plot({ catalogue }: { catalogue: Catalogue }) {
   return (
     <div className={editing ? "app is-editing" : "app"}>
       <header>
-        <a className="home" href="/">Wood for Trees</a>
+        <a className="home" href="/"><Logo /> Wood for Trees</a>
         {editing && (
           <>
             <button type="button" disabled={!store.canUndo} onClick={store.undo}>Undo</button>

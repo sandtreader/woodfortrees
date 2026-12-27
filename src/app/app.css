@@ -8,7 +8,7 @@
 }
 .app > header { display: flex; align-items: center; gap: 6px; }
 button:disabled { opacity: 0.45; cursor: default; }
-.app .home { margin-right: auto; white-space: nowrap; color: var(--ink); font-weight: 600; text-decoration: none; }
+.app .home { display: flex; align-items: center; gap: 0.4em; margin-right: auto; white-space: nowrap; color: var(--ink); font-weight: 600; text-decoration: none; }
 .app .home:hover { text-decoration: underline; }
 .split { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .split-part { flex-basis: 0; min-height: 0; position: relative; display: flex; flex-direction: column; gap: 10px; }
@@ -42,6 +42,11 @@ button:disabled { opacity: 0.45; cursor: default; }
   .app > header button { padding: 3px 7px; }
   /* There isn't room for it as well as Undo and Redo */
   .app.is-editing .export { display: none; }
+  .app.is-editing > header button { padding: 3px 5px; }
+}
+/* On the narrowest phones there is only room for the logo, which cuts the name off. Screen readers still have it */
+@media (max-width: 385px) {
+  .app.is-editing .home { width: 1.4em; overflow: hidden; }
 }
 
 .notices {
