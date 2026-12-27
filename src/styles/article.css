@@ -61,7 +61,8 @@
 .article .actions a:hover { text-decoration: underline; }
 
 .article .box { margin: 1.4rem 0; padding: 4px 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
-.article .box h3 { margin-top: 1rem; }
+.article .box :is(h2, h3) { margin-top: 1rem; }
+.article .beware { margin-top: 3rem; border-color: color-mix(in srgb, var(--series-8) 55%, var(--surface)); }
 
 .article .contents { padding: 0; list-style: none; columns: 2 18rem; }
 .article .contents li { margin: 0; padding: 0.15rem 0; break-inside: avoid; }

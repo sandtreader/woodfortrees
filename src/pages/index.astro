@@ -30,12 +30,14 @@ const count = catalogue.datasets.length;
     {samples.map(({ name, path }) => <li><a href={`/plot/${path}`}>{name}</a></li>)}
   </ul>
 
+  <section class="box beware">
   <h2 id="beware">Beware sharp tools</h2>
   <p>
     With sharp tools comes great responsibility… Please read the <a href="/notes/">notes</a> on things to beware of, and in
     particular on the problems with <a href="/notes/#trends">short, cherry-picked trends</a>. Remember that the signals we
     are dealing with are <em>very, very</em> noisy, and it's easy to get misled – or worse still, to mislead others.
   </p>
+  </section>
 
   <h2 id="about">About this site</h2>
   <p>
