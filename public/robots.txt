@@ -1,0 +1,7 @@
+# Every combination of datasets and steps has an address, so there is no end to them. Keep crawlers out of the graphs,
+# and out of the old site's pictures, data and sound, which have gone.
+User-agent: *
+Disallow: /plot/
+Disallow: /graph/
+Disallow: /data/
+Disallow: /audio/

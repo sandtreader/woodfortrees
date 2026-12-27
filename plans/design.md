@@ -363,6 +363,25 @@ Dropped: news, Software (a GitHub link instead), Covid and the audio help.
 still work. `/help` and `/examples` redirect to the tutorial, `/credits` and
 `/software` to References.
 
+## On the server
+
+`pnpm run deploy` builds the site and copies it to `/var/www/<host>` on st1, and the
+fetcher to `/usr/local/lib/woodfortrees`. The fetcher's data is in
+`/var/lib/woodfortrees/datasets`. All of these belong to `prc`.
+
+`server/` has the Apache config, which is copied by hand as it seldom changes:
+
+- `woodfortrees.conf` has the rules for every host: `/plot/`, the redirects, 410s,
+  `/datasets/` and caching. Each virtual host Includes it. The rules aren't in a
+  `.htaccess` file because Apache then refuses any step in an address that is longer
+  than 255 characters.
+- `staging.woodfortrees.org.conf` and `-le-ssl.conf` are the virtual hosts for
+  staging, which also asks search engines to stay away.
+
+certbot gets the certificate through the site's own directory, so it never edits the
+config. `SITE=https://staging.woodfortrees.org pnpm test:server` checks that a server
+does all it should.
+
 ## Realtime data later
 
 The time axis, sample counts and thinned chart are designed to suit it. Still to
@@ -383,7 +402,8 @@ src/pages/     Astro pages: home, tutorial, notes, references, plot
 src/content/   Paul's notes
 src/site/      what the pages are made from: graphs, dataset list, methods
 src/layouts/   the header, menu and footer round each page
-scripts/       dev server that serves /plot/ and /datasets/ as Apache will
+scripts/       deploying, and a dev server that serves /plot/ and /datasets/ as Apache does
+server/        Apache config
 fetch/         Python fetcher and its tests
 tests/
 ```

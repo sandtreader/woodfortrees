@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:fetch": "python3 -m unittest discover -s fetch/tests -t fetch"
+    "test:fetch": "python3 -m unittest discover -s fetch/tests -t fetch",
+    "test:server": "vitest run tests/server",
+    "deploy": "scripts/deploy.sh"
   },
   "devDependencies": {
     "@types/d3-scale": "^4.0.9",
