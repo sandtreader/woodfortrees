@@ -1,5 +1,6 @@
 # Fetches the new site's data every night. It says nothing, so sends no mail, unless something is wrong.
 # On the server it is /etc/cron.d/woodfortrees-fetch. (/etc/cron.d/woodfortrees is the old site's.)
+# MAILTO is different there.
 MAILTO=prc
 
 20 4 * * *  prc  python3 /usr/local/lib/woodfortrees/fetch.py /var/lib/woodfortrees/datasets

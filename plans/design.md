@@ -251,7 +251,8 @@ In the app:
 - `/graph/` is one small picture, whatever graph was asked for: "No longer supported, see
   woodfortrees.org". Many other sites still show the old pictures. It is a 200, as some
   forums only pass on pictures that are.
-- `/data/` and `/audio/` are 410 Gone. The app has Export instead.
+- `/data/` and `/audio/` are 410 Gone. The app has Export instead. So is `/downloads/`,
+  which had the C++ `analyse`.
 
 ### Where results will differ from the old site
 
@@ -381,6 +382,7 @@ as they seldom change:
   than 255 characters.
 - `staging.woodfortrees.org.conf` and `-le-ssl.conf` are the virtual hosts for
   staging, which also asks search engines to stay away.
+- `woodfortrees.org.conf` and `-le-ssl.conf` are the same for the live site.
 - `woodfortrees-fetch.cron` runs the fetcher every night at 4:20. It sends mail only if
   something is wrong.
 

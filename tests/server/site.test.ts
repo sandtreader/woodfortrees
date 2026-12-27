@@ -27,7 +27,6 @@ describe.skipIf(!site)(`the server at ${site || "SITE"}`, () => {
 
   it.each([
     ["/plot", "/plot/"],
-    ["/notes", "/notes/"],
     ["/help", "/tutorial/"],
     ["/help/", "/tutorial/"],
     ["/examples", "/tutorial/"],
@@ -37,6 +36,13 @@ describe.skipIf(!site)(`the server at ${site || "SITE"}`, () => {
     const response = await get(from);
     expect(response.status).toBe(301);
     expect(target(response)).toBe(to);
+  });
+
+  // Browsers remember that the old site sent /notes/ to /notes, so sending them back again would never end
+  it("has the notes at /notes as well, without a redirect", async () => {
+    const [notes, slash] = await Promise.all([get("/notes"), get("/notes/")]);
+    expect([notes.status, slash.status]).toEqual([200, 200]);
+    expect(await notes.text()).toBe(await slash.text());
   });
 
   it("has one small picture for every old one, as other sites still show them", async () => {
@@ -52,8 +58,8 @@ describe.skipIf(!site)(`the server at ${site || "SITE"}`, () => {
     expect((await get("/graphs")).status).toBe(404);
   });
 
-  it("says that the old data and sound have gone for good", async () => {
-    for (const path of ["/data/wti/from:1979", "/audio/wti", "/data"]) {
+  it("says that the old data, sound and software have gone for good", async () => {
+    for (const path of ["/data/wti/from:1979", "/audio/wti", "/data", "/downloads/analyse-0.9.6.tgz"]) {
       expect((await get(path)).status, path).toBe(410);
     }
   });
@@ -105,5 +111,9 @@ describe.skipIf(!site)(`the server at ${site || "SITE"}`, () => {
 
   it.runIf(site.includes("//staging."))("stays out of search engines while it is only for testing", async () => {
     expect((await get("/")).headers.get("x-robots-tag")).toBe("noindex");
+  });
+
+  it.skipIf(site.includes("//staging."))("lets search engines in when it is live", async () => {
+    expect((await get("/")).headers.get("x-robots-tag")).toBeNull();
   });
 });
