@@ -39,8 +39,21 @@ describe.skipIf(!site)(`the server at ${site || "SITE"}`, () => {
     expect(target(response)).toBe(to);
   });
 
-  it("says that the old pictures, data and sound have gone for good", async () => {
-    for (const path of ["/graph/wti", "/data/wti/from:1979", "/audio/wti", "/graph"]) {
+  it("has one small picture for every old one, as other sites still show them", async () => {
+    const long = `/graph/${"wti/mean:12/plot/".repeat(30)}wti`;
+    for (const path of ["/graph", "/graph/wti", "/graph/wti/from:1979/mean:12/plot/wti/trend", "/graph/uah%2Fmean:12", long]) {
+      const picture = await get(path);
+      // Not 410 Gone, as some forums fetch pictures for their readers, and only pass on those that are 200
+      expect([picture.status, picture.headers.get("content-type")], path).toEqual([200, "image/png"]);
+      const png = Buffer.from(await picture.arrayBuffer());
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], path).toEqual([320, 240]);
+      expect(png.length, path).toBeLessThan(10_000);
+    }
+    expect((await get("/graphs")).status).toBe(404);
+  });
+
+  it("says that the old data and sound have gone for good", async () => {
+    for (const path of ["/data/wti/from:1979", "/audio/wti", "/data"]) {
       expect((await get(path)).status, path).toBe(410);
     }
   });

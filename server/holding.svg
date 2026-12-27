@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240" font-family="Noto Sans, sans-serif" text-anchor="middle">
+  <!-- public/holding.png is made from this. The server sends it for every picture of the old site's, at /graph/ -->
+  <rect x=".5" y=".5" width="319" height="239" fill="#fff" stroke="#d9d9d4"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(120 26) scale(2.5)">
+    <path d="M3.5 13L10 27L16 11.5L22 20.5L28.5 3.5" stroke="#257de0" stroke-width="3.8"/>
+    <path d="M2.5 23.5L29.5 9.5" stroke="#fff" stroke-width="4"/>
+    <path d="M2.5 23.5L29.5 9.5" stroke="#f47230" stroke-width="2.2"/>
+  </g>
+  <text x="160" y="150" font-size="22" font-weight="700" fill="#1d1d1b">No longer supported</text>
+  <text x="160" y="184" font-size="18" fill="#1d1d1b">see <tspan font-weight="700" fill="#0b6e99">woodfortrees.org</tspan></text>
+</svg>

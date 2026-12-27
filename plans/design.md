@@ -248,7 +248,10 @@ In the app:
 - Reloading keeps the editor open. Someone else following the link sees the chart.
 - An address can come from anyone, so the engine has limits: 100 curves into a node, and
   20 million samples in the whole graph.
-- `/graph/`, `/data/` and `/audio/` are 410 Gone. The app has Export instead.
+- `/graph/` is one small picture, whatever graph was asked for: "No longer supported, see
+  woodfortrees.org". Many other sites still show the old pictures. It is a 200, as some
+  forums only pass on pictures that are.
+- `/data/` and `/audio/` are 410 Gone. The app has Export instead.
 
 ### Where results will differ from the old site
 
