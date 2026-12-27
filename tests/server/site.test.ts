@@ -63,6 +63,17 @@ describe.skipIf(!site)(`the server at ${site || "SITE"}`, () => {
     expect((await get("/datasets/catalogue.json", again)).status).toBe(304);
   });
 
+  it("has data from the last two nights", async () => {
+    const { datasets } = await (await get("/datasets/catalogue.json")).json();
+    const newest = Math.max(...datasets.map((d: { fetched?: string }) => Date.parse(d.fetched ?? "")).filter(Number.isFinite));
+    expect(Date.now() - newest).toBeLessThan(2 * 86_400_000);
+  });
+
+  it.each(["/favicon.ico", "/favicon.svg", "/apple-touch-icon.png"])("has %s", async (path) => {
+    const icon = await get(path);
+    expect([icon.status, icon.headers.get("content-type")?.split("/")[0]]).toEqual([200, "image"]);
+  });
+
   it("lets browsers keep the files whose names change with what is in them", async () => {
     const file = (await (await get("/plot/")).text()).match(/\/_astro\/[\w.-]+\.js/)![0];
     expect((await get(file)).headers.get("cache-control")).toBe("public, max-age=31536000, immutable");

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- favicon.ico and apple-touch-icon.png are made from this. Bolder than src/site/Logo.astro, to be clear at 16 px -->
+  <rect width="32" height="32" rx="7" fill="#0b6e99"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.6 1.6) scale(.9)">
+    <path d="M4 11L10.2 27L16 12.5L21.8 21.5L28 4" stroke="#fff" stroke-width="5"/>
+    <path d="M2.5 24L29.5 10.5" stroke="#f47230" stroke-width="2.6"/>
+  </g>
+</svg>

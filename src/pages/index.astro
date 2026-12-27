@@ -2,6 +2,7 @@
 import { LiveRate } from "../app/LiveRate";
 import Article from "../layouts/Article.astro";
 import Graph from "../site/Graph.astro";
+import Logo from "../site/Logo.astro";
 import { samples } from "../site/samples";
 import { catalogue } from "../site/sources";
 
@@ -9,7 +10,7 @@ const count = catalogue.datasets.length;
 ---
 
 <Article>
-  <h1>Seeing the Wood for Trees</h1>
+  <h1 class="with-logo"><Logo /> Seeing the Wood for Trees</h1>
   <p class="lead">
     Climate data, for you to explore. Choose from {count} published datasets, smooth them, compare them and look for trends
     and cycles, then share what you find as a link.

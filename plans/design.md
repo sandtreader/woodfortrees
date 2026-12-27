@@ -369,7 +369,8 @@ still work. `/help` and `/examples` redirect to the tutorial, `/credits` and
 fetcher to `/usr/local/lib/woodfortrees`. The fetcher's data is in
 `/var/lib/woodfortrees/datasets`. All of these belong to `prc`.
 
-`server/` has the Apache config, which is copied by hand as it seldom changes:
+`server/` has the Apache config and the fetcher's cron job, which are copied by hand
+as they seldom change:
 
 - `woodfortrees.conf` has the rules for every host: `/plot/`, the redirects, 410s,
   `/datasets/` and caching. Each virtual host Includes it. The rules aren't in a
@@ -377,6 +378,8 @@ fetcher to `/usr/local/lib/woodfortrees`. The fetcher's data is in
   than 255 characters.
 - `staging.woodfortrees.org.conf` and `-le-ssl.conf` are the virtual hosts for
   staging, which also asks search engines to stay away.
+- `woodfortrees-fetch.cron` runs the fetcher every night at 4:20. It sends mail only if
+  something is wrong.
 
 certbot gets the certificate through the site's own directory, so it never edits the
 config. `SITE=https://staging.woodfortrees.org pnpm test:server` checks that a server
@@ -403,7 +406,7 @@ src/content/   Paul's notes
 src/site/      what the pages are made from: graphs, dataset list, methods
 src/layouts/   the header, menu and footer round each page
 scripts/       deploying, and a dev server that serves /plot/ and /datasets/ as Apache does
-server/        Apache config
+server/        Apache config and the fetcher's cron job
 fetch/         Python fetcher and its tests
 tests/
 ```
