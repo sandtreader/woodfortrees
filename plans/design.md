@@ -353,9 +353,9 @@ the page at `/plot/`:
   too: Berkeley Earth's is non-commercial (CC BY-NC).
 
 Notes carried over: trends, baselines, BEST, and UAH 6.0 against 5.6. The WTI note
-is rewritten for WTI2 (`src/content/notes/wti.mdx`) and keeps its id, `#wti`. The 2011 satellite update is only news, so it goes. Each note
-shows its date; for trends and baselines Paul will need to supply it, because git
-only goes back to when the site was imported in 2013.
+is rewritten for WTI2 (`src/content/notes/wti.mdx`) and keeps its id, `#wti`. The
+2011 satellite update is only news, so it goes. Each note shows when it was first
+written, from the old website's git history, and when it was last updated.
 
 Dropped: news, Software (a GitHub link instead), Covid and the audio help.
 

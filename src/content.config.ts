@@ -7,8 +7,8 @@ const notes = defineCollection({
   loader: glob({ pattern: "*.mdx", base: "src/content/notes" }),
   schema: z.object({
     title: z.string(),
-    /** When it was first written, if we know. */
-    date: z.date().optional(),
+    /** When it was first written. */
+    date: z.date(),
     updated: z.date().optional(),
   }),
 });

@@ -68,7 +68,7 @@
       "description": "Lower troposphere temperature anomaly, version 4.0",
       "provider": "Remote Sensing Systems",
       "page": "https://www.remss.com/measurements/upper-air-temperature/",
-      "citation": "MSU data are produced by Remote Sensing Systems. Data are available at www.remss.com",
+      "citation": "MSU/AMSU data are produced by Remote Sensing Systems and sponsored by NASA. Data are available at www.remss.com",
       "terms": "Free for research and publications, with acknowledgement",
       "termsUrl": "https://www.remss.com/support/terms-of-use",
       "unit": "°C",

@@ -4,15 +4,11 @@ import Article from "../layouts/Article.astro";
 import Graph from "../site/Graph.astro";
 
 const entries = await getCollection("notes");
-// The newest first, and then any whose date we don't know
-entries.sort((a, b) => Number(b.data.date ?? 0) - Number(a.data.date ?? 0) || b.id.localeCompare(a.id));
+// The newest first
+entries.sort((a, b) => Number(b.data.date) - Number(a.data.date));
 const notes = await Promise.all(entries.map(async ({ id, data }, i) => ({ id, ...data, ...(await render(entries[i]!)) })));
 
 const month = (date: Date) => date.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
-function datesText(date: Date | undefined, updated: Date | undefined): string {
-  if (!updated) return date ? month(date) : "";
-  return date ? `${month(date)}, updated ${month(updated)}` : `Updated ${month(updated)}`;
-}
 ---
 
 <Article title="Notes" description="Notes on climate data: trends, baselines, and how the temperature series compare">
@@ -24,7 +20,7 @@ function datesText(date: Date | undefined, updated: Date | undefined): string {
   {notes.map(({ id, title, date, updated, Content }) => (
     <section>
       <h2 id={id}>{title}</h2>
-      <p class="dates">{datesText(date, updated)}</p>
+      <p class="dates">{month(date)}{updated && `, updated ${month(updated)}`}</p>
       <Content components={{ Graph }} />
     </section>
   ))}
