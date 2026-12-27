@@ -335,10 +335,17 @@ the page at `/plot/`:
 - The app is an ordinary React component that knows nothing about Astro.
 - Charts in the tutorial and notes are the app's own chart and engine, drawn live
   in the page, each with a link that opens it in the app.
+  They load as the reader gets near them, and each file is fetched once.
+- Some have a picture of their node graph as well, drawn from the same address when
+  the site is built.
 - The References page is built from `fetch/sources.json` and the module
-  definitions, so it can't disagree with the app.
-- The app itself holds only short help: module descriptions, each dataset's
-  citation in the Inspector, sample graphs and an About box.
+  definitions, so it can't disagree with the app. How each module works things out is
+  in `src/site/methods.ts`.
+- The app itself holds only short help: module descriptions and each dataset's
+  citation in the Inspector. Links under the graph lead to the tutorial and
+  References. Sample graphs are on the home page.
+- A test checks that every graph in the pages can be drawn, and that links between
+  pages go to a section that is there.
 - Astro, MDX and React only, with the app's CSS. No blog theme, Starlight or
   Tailwind for so few pages.
 - Citations need looking up again. The old ones are out of date, and HadCRUT5,
@@ -346,7 +353,7 @@ the page at `/plot/`:
   too: Berkeley Earth's is non-commercial (CC BY-NC).
 
 Notes carried over: trends, baselines, BEST, and UAH 6.0 against 5.6. The WTI note
-is rewritten for WTI2 (`src/content/notes/wti.md`) and keeps its id, `#wti`. The 2011 satellite update is only news, so it goes. Each note
+is rewritten for WTI2 (`src/content/notes/wti.mdx`) and keeps its id, `#wti`. The 2011 satellite update is only news, so it goes. Each note
 shows its date; for trends and baselines Paul will need to supply it, because git
 only goes back to when the site was imported in 2013.
 
@@ -374,6 +381,8 @@ src/panels/    palette, Inspector, toolbar
 src/app/       startup, catalogue loading
 src/pages/     Astro pages: home, tutorial, notes, references, plot
 src/content/   Paul's notes
+src/site/      what the pages are made from: graphs, dataset list, methods
+src/layouts/   the header, menu and footer round each page
 scripts/       dev server that serves /plot/ and /datasets/ as Apache will
 fetch/         Python fetcher and its tests
 tests/

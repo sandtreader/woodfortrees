@@ -1,0 +1,17 @@
+---
+// A live graph in a page, and with `nodes`, the node graph that makes it.
+import { LiveGraph } from "../app/LiveGraph";
+import { NodePicture } from "./NodePicture";
+import { catalogue } from "./sources";
+
+interface Props {
+  /** What would follow /plot/ in its address. */
+  path: string;
+  caption?: string;
+  nodes?: boolean;
+}
+const { path, caption, nodes } = Astro.props;
+---
+
+{nodes && <div class="node-picture-box"><NodePicture path={path} catalogue={catalogue} /></div>}
+<LiveGraph path={path} caption={caption} client:visible={{ rootMargin: "300px" }} />

@@ -1,0 +1,23 @@
+---
+// Datasets that are published together, with who to thank for them.
+import type { CatalogueEntry } from "../model/catalogue";
+
+interface Props {
+  datasets: CatalogueEntry[];
+}
+const { datasets } = Astro.props;
+const { provider, page, citation, terms, termsUrl } = datasets[0]!;
+const descriptions = [...new Set(datasets.map((d) => d.description))];
+---
+
+<dt>
+  {datasets.map(({ id, name }, i) => <>{i > 0 && ", "}<a href={`/plot/${id}`}>{name}</a></>)}
+</dt>
+<dd>
+  <div>{descriptions.join("; ")}.</div>
+  <div>
+    From <a href={page}>{provider}</a>.
+    {terms && <>Terms: {termsUrl ? <a href={termsUrl}>{terms}</a> : terms}.</>}
+  </div>
+  {citation && <p class="citation">{citation}</p>}
+</dd>

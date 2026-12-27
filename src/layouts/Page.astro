@@ -18,5 +18,9 @@ const { title, description = "Interactive graphs of climate and other time serie
   </head>
   <body>
     <slot />
+    <script>
+      import { openNewTabs } from "../site/new-tabs";
+      openNewTabs();
+    </script>
   </body>
 </html>

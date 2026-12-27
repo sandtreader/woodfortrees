@@ -1,0 +1,25 @@
+.live-graph { min-width: 0; margin: 1.5rem 0; }
+/* The least it will be, so that there is less to move down when it is filled in */
+.live-graph .chart-legend { min-height: 1lh; margin-bottom: 6px; }
+.live-graph-area {
+  display: grid;
+  overflow: hidden;
+  background: var(--surface);
+}
+.live-graph-area > p { place-self: center; margin: 0; padding: 1rem; color: var(--muted); text-align: center; }
+.live-graph-problem {
+  margin: 6px 0 0;
+  padding-left: 10px;
+  border-left: 3px solid var(--warn);
+  font-size: 13px;
+}
+.live-graph figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 20px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.live-graph figcaption a { margin-left: auto; white-space: nowrap; }

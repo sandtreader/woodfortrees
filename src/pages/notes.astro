@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from "astro:content";
+import Article from "../layouts/Article.astro";
+import Graph from "../site/Graph.astro";
+
+const entries = await getCollection("notes");
+// The newest first, and then any whose date we don't know
+entries.sort((a, b) => Number(b.data.date ?? 0) - Number(a.data.date ?? 0) || b.id.localeCompare(a.id));
+const notes = await Promise.all(entries.map(async ({ id, data }, i) => ({ id, ...data, ...(await render(entries[i]!)) })));
+
+const month = (date: Date) => date.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+function datesText(date: Date | undefined, updated: Date | undefined): string {
+  if (!updated) return date ? month(date) : "";
+  return date ? `${month(date)}, updated ${month(updated)}` : `Updated ${month(updated)}`;
+}
+---
+
+<Article title="Notes" description="Notes on climate data: trends, baselines, and how the temperature series compare">
+  <h1>Notes and musings</h1>
+  <p class="lead">Paul's thoughts on using Wood for Trees, interesting results, and what they might mean…</p>
+  <ul>
+    {notes.map(({ id, title }) => <li><a href={`#${id}`}>{title}</a></li>)}
+  </ul>
+  {notes.map(({ id, title, date, updated, Content }) => (
+    <section>
+      <h2 id={id}>{title}</h2>
+      <p class="dates">{datesText(date, updated)}</p>
+      <Content components={{ Graph }} />
+    </section>
+  ))}
+</Article>

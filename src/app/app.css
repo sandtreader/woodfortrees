@@ -17,7 +17,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 .divider:hover::before, .divider:focus-visible::before { background: var(--accent); }
 .app .area { flex: 1; min-height: 0; position: relative; overflow: hidden; }
 .app .area .chart-table { max-height: 100%; }
-.app > footer { color: var(--muted); font-size: 12px; }
+.app > footer { display: flex; flex-wrap: wrap; gap: 2px 24px; color: var(--muted); font-size: 12px; }
+.app > footer p { margin: 0; }
+.app > footer nav { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-left: auto; }
 .app > footer a { color: inherit; }
 
 .export-menu {

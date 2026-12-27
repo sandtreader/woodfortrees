@@ -1,9 +1,9 @@
 import type { DocState } from "@sandtreader/collab/protocol";
-import { lazy, memo, Suspense, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { lazy, memo, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Chart } from "../chart/Chart";
 import { Legend } from "../chart/Legend";
 import { Table } from "../chart/Table";
-import { createEngine, type Dataset } from "../engine";
+import type { Dataset } from "../engine";
 import { openAddress } from "../model/address";
 import type { Catalogue, CatalogueEntry } from "../model/catalogue";
 import { readDocument, toDocument } from "../model/document";
@@ -12,21 +12,19 @@ import { createStore } from "../model/store";
 import { writeAddress } from "../model/write-address";
 import { keepAddress } from "./address-bar";
 import "./app.css";
-import { createData } from "./data";
 import { ExportMenu } from "./ExportMenu";
 import { Split } from "./Split";
-import { creditsFor, sourcesOf, summarise } from "./summary";
+import { creditsFor, sourcesOf } from "./summary";
+import { useCatalogue } from "./useCatalogue";
+import { useResults } from "./useResults";
+import { useSize } from "./useSize";
 
 // Much of the app's size, and most people only look at a graph
 const Editor = lazy(() => import("../graph/Editor").then((m) => ({ default: m.Editor })));
 
 /** The page at /plot/, and at every address under it. */
 export function PlotApp() {
-  const [catalogue, setCatalogue] = useState<Catalogue | "failed">();
-  useEffect(() => {
-    getJson("/datasets/catalogue.json").then((found) => setCatalogue(found as Catalogue), () => setCatalogue("failed"));
-  }, []);
-
+  const catalogue = useCatalogue();
   if (!catalogue) return <p className="message">Loading…</p>;
   if (catalogue === "failed") return <p className="message">The list of datasets couldn't be loaded, so please try again later.</p>;
   return <Plot catalogue={catalogue} />;
@@ -51,11 +49,7 @@ function Plot({ catalogue }: { catalogue: Catalogue }) {
     history.replaceState({ ...kept(), document } satisfies Kept, "", address);
   }), [store]);
 
-  const [arrivals, arrive] = useReducer((n: number) => n + 1, 0);
-  const engine = useMemo(() => createEngine(createData(catalogue, getJson, arrive)), [catalogue]);
-  // Datasets arriving changes the results too
-  const results = useMemo(() => engine.evaluate(graph, graph.nodes.map((n) => n.id)), [engine, graph, arrivals]);
-  const { datasets, loading, problems } = useMemo(() => summarise(graph, results), [graph, results]);
+  const { results, datasets, loading, problems } = useResults(graph, catalogue);
 
   const names = [...new Set(datasets.map((d) => d.name))].join(", ");
   useEffect(() => {
@@ -96,7 +90,15 @@ function Plot({ catalogue }: { catalogue: Catalogue }) {
           </Suspense>
         )}
       />
-      <Credits entries={creditsFor(graph, catalogue)} />
+      <footer>
+        <Credits entries={creditsFor(graph, catalogue)} />
+        <nav aria-label="About">
+          <a href="/tutorial/">Help</a>
+          <a href="/references/#modules">Method</a>
+          <a href="/references/#differences">Changes</a>
+          <span>by <a href="https://sandtreader.com/">Paul Clark</a></span>
+        </nav>
+      </footer>
     </div>
   );
 }
@@ -134,7 +136,7 @@ function Notices({ notices }: { notices: Notice[] }) {
 function Credits({ entries }: { entries: CatalogueEntry[] }) {
   if (!entries.length) return null;
   return (
-    <footer>
+    <p>
       Data from{" "}
       {entries.map((entry, i) => (
         <span key={entry.provider}>
@@ -143,26 +145,6 @@ function Credits({ entries }: { entries: CatalogueEntry[] }) {
           {entry.terms && <> ({entry.termsUrl ? <a href={entry.termsUrl}>{entry.terms}</a> : entry.terms})</>}
         </span>
       ))}
-    </footer>
+    </p>
   );
-}
-
-async function getJson(url: string): Promise<unknown> {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${response.status} from ${url}`);
-  return response.json();
-}
-
-/** The size of an element in whole px, kept up to date. */
-function useSize(element: RefObject<HTMLElement | null>) {
-  const [size, setSize] = useState<{ width: number; height: number }>();
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry!.contentRect;
-      setSize({ width: Math.floor(width), height: Math.floor(height) });
-    });
-    observer.observe(element.current!);
-    return () => observer.disconnect();
-  }, [element]);
-  return size;
 }

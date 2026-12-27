@@ -1,0 +1,127 @@
+---
+import { modules } from "../engine";
+import Article from "../layouts/Article.astro";
+import Family from "../site/Family.astro";
+import { methods } from "../site/methods";
+import { catalogue, families } from "../site/sources";
+
+const moduleGroups = [...new Set(modules.map((m) => m.group))];
+const live = families.filter((f) => f.datasets[0]!.status === "live");
+const retired = families.filter((f) => f.datasets[0]!.status === "retired");
+const groups = [...new Set(live.map((f) => f.datasets[0]!.group))];
+const nameOf = (id: string | undefined) => catalogue.datasets.find((d) => d.id === id)?.name;
+
+const differences = [
+  ["WTI, PDO from JISAO, and solar irradiance from PMOD", "Not drawn, and a notice offers what has replaced them."],
+  ["Missing months were dropped, so later data moved earlier: by more than four years in the worst case.", "Gaps are kept."],
+  ["Mean, Isolate and Trend assumed monthly data, so were wrong after Compress or Every.", "They use the real time between samples."],
+  ["Mean and Isolate with an even number of samples lost the last value.", "It is kept."],
+  ["The log of zero or less was 0.", "It is a gap."],
+  ["A trend was two points, the second just past the end of the data.", "It has a point for every sample, and ends at the last."],
+  ["Low-pass and High-pass could be used without a Fourier, which gave nonsense.", "An error asks for a Fourier first."],
+  ["Inverse Fourier could be used after cutting harmonics out, which also gave nonsense.", "An error suggests Low-pass or High-pass."],
+  ["Noise was one random series.", "It is a different one."],
+];
+---
+
+<Article title="References" description="Where the data comes from, how to cite it, and how each step is worked out">
+  <h1>References</h1>
+  <p class="lead">This site is just a thin layer over the far greater work of others…</p>
+  <ul>
+    <li><a href="#rely">Before you rely on it</a></li>
+    <li><a href="#datasets">Datasets, and how to cite them</a></li>
+    <li><a href="#modules">How each step is worked out</a></li>
+    <li><a href="#differences">Differences from the old site</a></li>
+    <li><a href="#software">Software</a></li>
+  </ul>
+
+  <h2 id="rely">Before you rely on it</h2>
+  <p>
+    The algorithms used on this site have not been formally peer reviewed, and hence should not be used unverified for
+    academic publication (and certainly not for policy-making!). The site is only intended to help find interesting
+    directions for further research, to be carried out more formally.
+  </p>
+  <p>
+    I am not an academic researcher and have no need for formal references to the site. However, if you've found it useful,
+    an informal "mention in dispatches" and a link wouldn't go amiss. Please do cite the people who made the data.
+  </p>
+
+  <h2 id="datasets">Datasets, and how to cite them</h2>
+  <p>
+    The site checks for new data by itself. Each dataset is as published, except for
+    <a href="/notes/#wti">WTI2</a>, which is worked out here from four of the others.
+  </p>
+  {groups.map((group) => (
+    <>
+      <h3>{group}</h3>
+      <dl>{live.filter((f) => f.datasets[0]!.group === group).map((f) => <Family datasets={f.datasets} />)}</dl>
+    </>
+  ))}
+
+  <h3>No longer updated</h3>
+  <p>These can still be drawn, but there will be no more of them.</p>
+  <dl>{retired.map((f) => <Family datasets={f.datasets} />)}</dl>
+
+  <h3>No longer here</h3>
+  <dl>
+    {catalogue.unsupported.map(({ name, reason, successor }) => (
+      <>
+        <dt>{name}</dt>
+        <dd>{reason} {successor && <>Instead there is <a href={`/plot/${successor}`}>{nameOf(successor)}</a>.</>}</dd>
+      </>
+    ))}
+  </dl>
+
+  <h2 id="modules">How each step is worked out</h2>
+  <p>
+    The site was made to follow the old one's calculations, except where those were wrong, and is tested against them.
+    Everything is worked out in double precision, to about 15 figures.
+  </p>
+  <h3 id="gaps">Missing data</h3>
+  <p>
+    A sample with no value is a gap. An average, as in Mean, Isolate or Compress, leaves gaps out if at least half of its
+    samples have values; otherwise it is a gap too. A trend is fitted to the values there are. Every other step keeps a gap
+    as a gap, unless it says otherwise here.
+  </p>
+  <h3 id="time">Time</h3>
+  <p>
+    A sample is drawn at the start of its month, or whatever its period is. A Mean is the exception that you can choose: it is
+    drawn at the middle of what it averages.
+  </p>
+  {moduleGroups.map((group) => (
+    <>
+      <h3>{group}</h3>
+      <dl>
+        {modules.filter((m) => m.group === group).map(({ type, name, description }) => (
+          <>
+            <dt>{name}</dt>
+            <dd>{description} {methods[type]}</dd>
+          </>
+        ))}
+      </dl>
+    </>
+  ))}
+
+  <h2 id="differences">Differences from the old site</h2>
+  <p>
+    Old links to graphs still work, but the site was rewritten in December 2026 and these things changed, mostly
+    mistakes put right. So an old link may not draw quite what it used to, quite apart from any new data.
+  </p>
+  <table>
+    <thead><tr><th>Then</th><th>Now</th></tr></thead>
+    <tbody>{differences.map(([before, now]) => <tr><td>{before}</td><td>{now}</td></tr>)}</tbody>
+  </table>
+  <p>
+    Links that name a dataset without its version use the newest: <code>uah</code> is now UAH 6.1. Those that name a version
+    still get that version.
+  </p>
+
+  <h2 id="software">Software</h2>
+  <p>
+    The site is free software, under the
+    <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License</a>, and its
+    <a href="https://github.com/sandtreader/woodfortrees">source is on GitHub</a>. It is built with
+    <a href="https://react.dev/">React</a>, <a href="https://reactflow.dev/">React Flow</a>,
+    <a href="https://d3js.org/">D3</a> and <a href="https://astro.build/">Astro</a>.
+  </p>
+</Article>

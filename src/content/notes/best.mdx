@@ -1,0 +1,34 @@
+---
+title: "BEST, and other land temperature data"
+date: 2017-10-30
+updated: 2026-12-25
+---
+
+[Berkeley Earth](https://berkeleyearth.org/)'s dataset covers both land and ocean. Here's how it
+looks, together with its upper and lower confidence bounds:
+
+<Graph path="best,best-upper,best-lower/mean:12/plot/best/last:360/trend" caption="BEST with its 95% confidence bounds, and the trend of its last 30 years." />
+
+The bounds are the published value plus and minus its uncertainty, so they show how much less sure
+we are about the 19th century.
+
+<h3 id="best2">Against the others</h3>
+
+On the same [baseline](#baselines), it is very close to the other two series that combine land and
+sea. From 1979 to 2024, the trend of each is between 0.20 and 0.21°C per decade.
+
+<Graph path="best,gistemp,hadcrut5gl/from:1979/to:2025/baseline:1981:2011/as:a/plot/a/mean:12/plot/a/trend" caption="BEST, GISTEMP and HadCRUT5 from 1979 to 2024, and their trends." />
+
+### Land only
+
+BEST began in 2011 with land only, and I compared it with other land data then. It has moved on, but
+the comparison is still interesting for those that remain:
+
+<Graph path="crutem5gl,rss-land,uah-land/from:1979/baseline:1981:2011/as:a/plot/a/mean:12/plot/a/trend" caption="Three series for land only since 1979, and their trends." />
+
+In late 2026 their trends are between 0.23 and 0.30°C per decade, against 0.16 to 0.24°C for
+[land and sea together](#trends). Land warms faster than the sea does.
+
+**A correction:** a number of people have pointed out to me that the GISTEMP series made only from
+weather stations is not a land-only dataset, but a global one extrapolated from land stations. It is
+called "GISTEMP stations" here. Old links that say `gistemp-land` still work, and show that name.

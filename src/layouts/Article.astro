@@ -1,0 +1,37 @@
+---
+// For every page but the app: the site's name and menu, then something to read.
+import "../styles/article.css";
+import Page from "./Page.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** From the top of an MDX page. */
+  frontmatter?: { title: string; description?: string };
+}
+const { title, description } = Astro.props.frontmatter ?? Astro.props;
+
+const menu = [
+  { name: "Make a graph", path: "/plot/" },
+  { name: "Tutorial", path: "/tutorial/" },
+  { name: "Notes", path: "/notes/" },
+  { name: "References", path: "/references/" },
+];
+const here = Astro.url.pathname.replace(/\/?$/, "/");
+---
+
+<Page {title} {description}>
+  <header class="site-header">
+    <a class="site-name" href="/">Wood for Trees</a>
+    <nav aria-label="Site">
+      {menu.map(({ name, path }) => <a href={path} aria-current={path === here ? "page" : undefined}>{name}</a>)}
+    </nav>
+  </header>
+  <main class="article">
+    <slot />
+  </main>
+  <footer class="site-footer">
+    A personal project by <a href="https://sandtreader.com/">Paul Clark</a>. The data is the work of others: see
+    <a href="/references/#datasets">who made it</a>. The <a href="https://github.com/sandtreader/woodfortrees">source</a> is open.
+  </footer>
+</Page>

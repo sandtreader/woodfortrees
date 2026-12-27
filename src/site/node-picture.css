@@ -1,0 +1,9 @@
+/* The same as src/graph/graph.css, for a picture of the editor's nodes and wires */
+.node-picture-box { overflow-x: auto; margin: 1.5rem 0; }
+.node-picture { display: block; max-width: 100%; height: auto; }
+.picture-node { fill: var(--surface); stroke: var(--axis); }
+.picture-title { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.picture-detail { fill: var(--muted); font-size: 11px; }
+.picture-handle { fill: var(--surface); stroke: var(--muted); stroke-width: 1.5; }
+.picture-wire { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+.picture-wire.is-off { stroke-width: 1.5; stroke-dasharray: 4 5; opacity: 0.6; }

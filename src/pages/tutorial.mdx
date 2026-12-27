@@ -1,0 +1,238 @@
+---
+layout: ../layouts/Article.astro
+title: Tutorial
+description: How to read, make and share graphs of climate data
+---
+
+import Graph from "../site/Graph.astro";
+
+# Tutorial
+
+<p class="lead">
+  How to read a graph, make one of your own and share it. Every graph here is live: open it in the app to see how it's
+  made, change it, and make it yours.
+</p>
+
+<ul class="contents">
+  <li><a href="#read">Reading a graph</a></li>
+  <li><a href="#make">Making one</a></li>
+  <li><a href="#several">Several curves</a></li>
+  <li><a href="#part">Choosing part of the data</a></li>
+  <li><a href="#smooth">Smoothing</a></li>
+  <li><a href="#detail">Seeing the detail</a></li>
+  <li><a href="#trends">Trends</a></li>
+  <li><a href="#compare">Comparing datasets</a></li>
+  <li><a href="#change">Rates of change</a></li>
+  <li><a href="#fourier">Waves: Fourier analysis</a></li>
+  <li><a href="#test">Test signals</a></li>
+  <li><a href="#share">Sharing and exporting</a></li>
+</ul>
+
+<h2 id="read">Reading a graph</h2>
+
+This is HadCRUT5, one of the main series of global temperature. It has a value for every month since 1850.
+
+<Graph path="hadcrut5gl" caption="Global temperature since 1850, by month." />
+
+Move the pointer or a finger along it to read the values, or select it and use the arrow keys. The values are *anomalies*:
+how much warmer or cooler each month was than the average for that month over some *baseline* period, here 1961 to 1990.
+
+In the app there are a few more buttons:
+
+- **Table** shows the same values as numbers.
+- **Export** saves a picture or the numbers.
+- **Edit** shows how the graph is made.
+
+Under the graph it says who the data comes from. That matters: they did the hard work.
+
+<h2 id="make">Making a graph</h2>
+
+[Open the app](/plot/) and you'll see a graph above, and below it the *nodes* that make it. Each node does one job. Data
+flows along the wires from left to right, from a dataset, through some steps, to the Graph.
+
+Raw monthly data is noisy, so a good first step is to smooth it. In the **Modules** palette, click **Mean**:
+
+<Graph path="wti2/mean:12" caption="WTI2, averaged over 12 months." nodes />
+
+The new node goes in just before the Graph, and its settings open beside it. It starts with 12 samples which, as the data
+is monthly, is a year. Try 60, for five years.
+
+To change the dataset, click its node and choose another.
+
+- **To add a step** somewhere else, first select the node it should follow. Or drag it from the palette and drop it on a
+  wire.
+- **To connect two nodes**, drag from the dot on the right of one to the dot on the left of the other.
+- **To remove** a node or a wire, select it and press Delete. The nodes on either side of a step join up again.
+- **To compare with and without** something, select its wire and switch it off. **On** brings it back.
+- **To go back**, use **Undo**. You can't break anything, so play!
+
+If the nodes get into a tangle, **Tidy** puts them in order.
+
+<h2 id="several">Several curves</h2>
+
+A graph draws a curve for everything that is wired to it. A step also works on everything that is wired to *it*, one dataset
+at a time, so there's no need to repeat it:
+
+<Graph path="gistemp,hadcrut5gl/from:1979/mean:12" caption="Two datasets that share the same steps." nodes />
+
+To add another dataset to these, select the Range, which is the first step, and click **Dataset** in the palette.
+
+A node can also feed several others. Here the same data is drawn both raw and smoothed:
+
+<Graph path="hadcrut5gl/from:2000/plot/hadcrut5gl/from:2000/mean:12" caption="Monthly values, and the average over 12 months." nodes />
+
+To change the order of the curves, and so their colours, select the node where their wires come together and use the arrows
+in its list. **Duplicate** copies a node with all its wires, to try the same thing with a different setting.
+
+<h2 id="part">Choosing part of the data</h2>
+
+| Module | What it keeps |
+|---|---|
+| **Range** | Everything from one time up to another. Leave either blank for no limit. |
+| **Last** | The last so many samples, whenever you look. |
+| **Every** | One sample in every so many: 12 gives the same month each year. |
+
+A time can be a year such as `1979`, a month such as `1979-06`, or a day such as `1979-06-15`. The end is *not included*, so
+from 1981 to 2011 stops at the end of December 2010.
+
+- [Temperature since 2000](/plot/hadcrut5gl/from:2000)
+- [CO₂ from 1970 to the end of 1989](/plot/esrl-co2/from:1970/to:1990)
+- [The last ten years of temperature](/plot/hadcrut5gl/last:120)
+- [January temperatures since 1970](/plot/hadcrut5gl/from:1970/every:12)
+- [Arctic sea ice each September](/plot/nsidc-seaice-n/from:1979-09/every:12), when there is least of it
+
+<h2 id="smooth">Smoothing</h2>
+
+**Mean** replaces each sample with the average of those around it. CO₂ shows it well. It rises and falls every year as the
+northern forests lose and grow their leaves, and an average over exactly 12 months takes that away:
+
+<Graph path="esrl-co2/from:2000/plot/esrl-co2/from:2000/mean:12" caption="CO₂ at Mauna Loa, and its average over 12 months." />
+
+The number of samples matters. A mean removes any cycle of just that length, so choose it to match what you want to be rid
+of. The sun has a cycle of about 11 years, or 132 months:
+
+- [Sunspots, with a mean of 132 months](/plot/sidc-ssn/plot/sidc-ssn/mean:132)
+- [Temperature, with a mean of 132 months](/plot/hadcrut5gl/mean:12/plot/hadcrut5gl/mean:132)
+
+A longer mean loses more at each end, because it needs half its samples on either side.
+
+**Compress** also takes averages, but leaves only one sample for each group: 12 turns months into years.
+
+- [Temperature by decade](/plot/hadcrut5gl/compress:120)
+
+<h2 id="detail">Seeing the detail</h2>
+
+Sometimes the detail is the interesting part, and it's the long-term change that gets in the way. **Isolate** is the opposite
+of Mean: it takes the running mean *away*, and keeps the rest. With both you can pick out what lies between two lengths of
+time:
+
+<Graph path="esrl-co2/isolate:60/mean:12/scale:0.2/plot/hadcrut5gl/from:1958/isolate:60/mean:12" caption="Short-term changes in CO₂ (scaled to fit) and in temperature, without the seasons or the long-term rise." />
+
+**Detrend** takes away a straight slope. You say how much it rises from one end to the other. If what's left is curved, the
+change wasn't steady:
+
+- [CO₂ without a steady rise of 115 ppm](/plot/esrl-co2/detrend:115/mean:12). It makes a bowl, because the rise has been
+  getting faster.
+
+<h2 id="trends">Trends</h2>
+
+**Linear trend** draws the straight line that fits best, and gives its slope in the legend:
+
+<Graph path="hadcrut5gl/mean:12/plot/hadcrut5gl/trend/plot/hadcrut5gl/last:360/trend" caption="Temperature, with the trend since 1850 and that of the last 30 years." nodes />
+
+Take the trend of the raw data and not of the mean, which has lost some of each end. And draw the data along with it: a line
+by itself tells you nothing about how well it fits.
+
+**Be careful with short periods.** You can get almost any answer you like by choosing where to start and stop. The
+[note on trends](/notes/#trends) shows how.
+
+<h2 id="compare">Comparing datasets</h2>
+
+Temperature series are measured from different baselines, so they don't line up as they are. **Baseline** shifts each of
+them to average zero over the same period:
+
+<Graph path="gistemp,hadcrut5gl,rss,uah/from:1979/baseline:1981:2011/mean:12" caption="Four temperature series on the same baseline, 1981–2010." nodes />
+
+There is more about this in the [note on baselines](/notes/#baselines). Then **Average** turns them all into one. That is how
+[WTI2](/notes/#wti) is made.
+
+To compare things with different units, make their sizes match:
+
+| Module | What it does |
+|---|---|
+| **Scale** | Multiplies by a number. |
+| **Offset** | Adds a number. |
+| **Normalise** | Does both for you, so that everything runs from −0.5 to 0.5. |
+
+<Graph path="sidc-ssn/from:1850/mean:12/normalise/plot/hadcrut5gl/mean:12/normalise" caption="Sunspots and temperature, normalised." />
+
+You can compare the *timing* of the peaks and troughs here, but not their sizes, as Normalise has stretched them to fit. And
+two curves that go up together don't show that one causes the other.
+
+<h2 id="change">Rates of change</h2>
+
+**Derivative** gives the change from each sample to the next. On monthly data that is mostly noise, so compress it to years
+first:
+
+<Graph path="esrl-co2/compress:12/derivative" caption="How much CO₂ rose each year." />
+
+**Integral** is the opposite, a running total. **Log** takes the logarithm to base 10, which turns steady growth in per cent
+into a straight line.
+
+<h2 id="fourier">Waves: Fourier analysis</h2>
+
+Any series of data can be made by adding up simple waves. **Fourier** finds how much there is of each. They are called
+*harmonics*: 1 is one wave over the whole length of the data, 2 is two waves, and so on.
+
+To see them, follow it with **Magnitude**. **Window** goes before it, and fades out the ends of the data, which would
+otherwise look like a sudden jump. Detrend helps in the same way:
+
+<Graph path="esrl-co2/detrend:115/window/fourier/magnitude/from:2/to:100" caption="The spectrum of CO₂." nodes />
+
+The tall spike is the yearly cycle. There is one wave a year, so its harmonic is the number of years in the data: just under
+69 at the end of 2026.
+
+You can also remove some of the waves and go back. **Low-pass** keeps the slow ones, **High-pass** keeps the fast ones, and
+**Inverse Fourier** turns what's left back into data over time:
+
+<Graph path="hadcrut5gl/mean:12/plot/hadcrut5gl/fourier/high-pass:2/low-pass:25/inverse-fourier" caption="Temperature, and only its cycles of between about 7 and 88 years." />
+
+Look at how it curls at the ends. Fourier treats the data as if it repeated for ever, so it tries to join the end to the
+beginning. Don't believe anything it does there.
+
+<h2 id="test">Test signals</h2>
+
+To find out what a step really does, try it on something simple. **Test signal** makes waves of several shapes, and noise:
+
+- [A sine wave](/plot/sine:10), and [its spectrum](/plot/sine:10/fourier/magnitude/from:0/to:50)
+- [A square wave](/plot/square:10), and [its spectrum](/plot/square:10/fourier/magnitude/from:0/to:100)
+- [Noise](/plot/noise)
+
+This one is a warning. It is pure noise, put through a filter:
+
+<Graph path="noise/fourier/high-pass:10/low-pass:15/inverse-fourier" caption="Convincing cycles, made from nothing but noise." />
+
+Beware of finding signals where there are none!
+
+<h2 id="share">Sharing and exporting</h2>
+
+**To share a graph**, copy the address from your browser. It holds the whole graph, and changes as you edit. Whoever opens it
+will see the graph with the latest data, and can press Edit to change their own copy.
+
+You can also read an address, or write one by hand:
+
+```
+/plot/gistemp,hadcrut5gl/from:1979/mean:12/plot/wti2/trend
+```
+
+Each `plot` begins a curve. After it comes a dataset, or several with commas between them, and then the steps, each with its
+value after a colon.
+
+**To keep a graph as it is now**, use **Export**:
+
+- **PNG** is a picture for a web page or a document.
+- **SVG** is a picture that stays sharp at any size, and that a drawing program can edit.
+- **CSV** is the numbers, for a spreadsheet.
+
+If you publish one, please keep the credits with it. Some of the data has conditions: see the
+[References](/references/#datasets).

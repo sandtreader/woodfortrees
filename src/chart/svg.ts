@@ -120,7 +120,8 @@ function textWidth(text: string, size: number): number {
   return width;
 }
 
-function cutToFit(text: string, size: number, room: number): string {
+/** Cut short with an ellipsis if there isn't room for all of it. */
+export function cutToFit(text: string, size: number, room: number): string {
   if (textWidth(text, size) <= room) return text;
   let width = textWidth("…", size);
   let end = 0;

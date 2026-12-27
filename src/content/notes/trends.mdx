@@ -1,0 +1,34 @@
+---
+title: "Temperature trends: pick a timescale, any timescale!"
+updated: 2026-12-25
+---
+
+After many requests, I finally added trend lines (linear least-squares regression) to the graph
+generator. I hope this is useful, but I would also like to point out that it can be fairly
+dangerous…
+
+Depending on your preconceptions, by picking your start and end times carefully, you can "prove"
+that:
+
+- [Temperature is falling!](/plot/uah/from:2003/to:2009/plot/uah/from:2003/to:2009/trend)
+- [Temperature is static!](/plot/uah/from:1997/to:2015/plot/uah/from:1997/to:2015/trend)
+- [Temperature is rising!](/plot/uah/plot/uah/trend)
+- [Temperature is rising really fast!](/plot/uah/from:1992/to:1999/plot/uah/from:1992/to:1999/trend)
+
+Here are all four of those trend lines plotted together:
+
+<Graph path="uah/mean:12/plot/uah/trend/plot/uah/from:2003/to:2009/trend/plot/uah/from:1997/to:2015/trend/plot/uah/from:1992/to:1999/trend" caption="One dataset, UAH, and four trends." />
+
+What you find can depend on where (or when) you look! (The legend gives the slope of the two
+shortest per *year*, so multiply those by ten to compare them with the others.)
+
+Personally, I prefer the long view, and now we have trend lines and [matching baselines](#baselines)
+we can throw it all together into one monster plot:
+
+<Graph path="gistemp,hadcrut5gl,rss,uah/from:1979/baseline:1981:2011/as:a/plot/a/mean:12/plot/a/trend" caption="The four main temperature series since 1979, and their trends." />
+
+The legend gives the slope of each. In late 2026 they are between 0.16 and 0.24°C per decade or,
+*if it continues at the same rate*, between 1.6 and 2.4°C per century.
+
+In 2016 this note said 1.3 to 1.7°C. Part of the difference is the years since, and part is that
+all four datasets have newer versions.

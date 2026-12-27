@@ -1,5 +1,4 @@
 ---
-id: wti
 title: "WTI2: the WoodForTrees Temperature Index, revised"
 date: 2026-12-25
 ---
@@ -7,6 +6,10 @@ date: 2026-12-25
 The WoodForTrees Temperature Index (WTI) is the average of the four global temperature
 series most often quoted: two from surface measurements and two from satellites. I made it
 to avoid having to choose between them. It has now been replaced by **WTI2**.
+
+Here it is with its four sources, all shifted to the same baseline:
+
+<Graph path="wti2/mean:12/plot/gistemp,hadcrut5gl,rss,uah/from:1979/baseline:1981:2011/mean:12" caption="WTI2 and its four sources, over 12 months." />
 
 ### Why it had to change
 
@@ -44,6 +47,8 @@ with whichever source is slowest to report.
 
 You can build it yourself: take the four datasets, pass them through **Baseline** (from
 1981 to 2011, which stops at the end of 2010) and then **Average**.
+
+<Graph path="gistemp,hadcrut5gl,rss,uah/baseline:1981:2011/average" caption="The same as WTI2, made from its sources." nodes />
 
 ### What difference it makes
 

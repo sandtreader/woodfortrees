@@ -1,0 +1,70 @@
+/* For pages to read. The app at /plot/ doesn't have this. */
+.site-header, .article, .site-footer { max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+.site-name { margin-right: auto; color: var(--ink); font-weight: 600; text-decoration: none; }
+.site-header nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.site-header nav a { color: var(--muted); text-decoration: none; }
+.site-header nav a[aria-current] { color: var(--ink); font-weight: 600; }
+.site-header a:hover { text-decoration: underline; }
+
+.site-footer {
+  margin-top: 4rem;
+  padding-top: 14px;
+  padding-bottom: 2rem;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+}
+.site-footer a { color: inherit; }
+
+.article { font-size: 16px; line-height: 1.6; overflow-wrap: break-word; }
+.article h1 { margin: 1.6rem 0 1rem; font-size: 2rem; line-height: 1.2; }
+.article h2 { margin: 3rem 0 0.8rem; font-size: 1.4rem; line-height: 1.3; }
+.article h3 { margin: 1.8rem 0 0.4rem; font-size: 1.05rem; }
+.article h2, .article h3 { scroll-margin-top: 1rem; }
+/* These count for less than any class, so the graphs keep their own styles */
+:where(.article) :is(p, ul, ol) { margin: 0.8rem 0; }
+:where(.article) :is(ul, ol) { padding-left: 1.4rem; }
+:where(.article) li { margin: 0.25rem 0; }
+.article .chart-legend li { margin: 0; }
+.article :is(sub, sup) { line-height: 0; }
+.article code { padding: 1px 4px; border-radius: 3px; background: var(--grid); font-size: 0.88em; }
+.article pre { overflow-x: auto; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.article pre code { padding: 0; background: none; }
+.article hr { margin: 3rem 0; border: 0; border-top: 1px solid var(--border); }
+.article .lead { font-size: 1.15rem; }
+.article .dates, .article .aside { color: var(--muted); font-size: 14px; }
+
+/* Wide ones scroll by themselves, so that the page doesn't */
+.article table { display: block; overflow-x: auto; margin: 1rem 0; border-collapse: collapse; font-size: 14px; }
+.article th, .article td { padding: 5px 14px 5px 0; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+.article th { font-weight: 600; }
+.article thead th { border-bottom-color: var(--axis); }
+
+.article .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 1.4rem 0; }
+.article .actions a {
+  padding: 7px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  text-decoration: none;
+}
+.article .actions a:first-child { background: var(--accent); color: var(--surface); }
+.article .actions a:hover { text-decoration: underline; }
+
+.article .box { margin: 1.4rem 0; padding: 4px 20px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.article .box h3 { margin-top: 1rem; }
+
+.article .contents { padding: 0; list-style: none; columns: 2 18rem; }
+.article .contents li { margin: 0; padding: 0.15rem 0; break-inside: avoid; }
+
+.article dt { margin-top: 1rem; font-weight: 600; }
+.article dd { margin: 0.2rem 0 0; }
+.article .citation { margin: 0.2rem 0; font-size: 14px; }

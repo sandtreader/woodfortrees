@@ -1,0 +1,66 @@
+---
+title: "Comparing temperature anomalies: getting the baselines right"
+updated: 2026-12-25
+---
+
+The main temperature series on this site – [HadCRUT5](/plot/hadcrut5gl), [GISTEMP](/plot/gistemp),
+[UAH](/plot/uah) and [RSS](/plot/rss) – are all expressed as *monthly temperature anomalies* from a
+defined baseline period. This means that the average temperature for each similar month (all
+Januaries, all Februaries, etc.) is subtracted from the monthly value to remove any seasonal cycle
+and (in theory) any difference between the absolute starting positions of the series.
+
+### Different baselines
+
+Why "in theory"? Well, the problem arises because the four series use four different baseline
+periods:
+
+| Source | Baseline period |
+|---|---|
+| GISTEMP | January 1951 to December 1980 (30 years) |
+| HadCRUT5 | January 1961 to December 1990 (30 years) |
+| RSS | January 1979 to December 1998 (20 years) |
+| UAH | January 1991 to December 2020 (30 years) |
+
+Now take a look at all four series from 1979, unadjusted, but slightly smoothed:
+
+<Graph path="gistemp,hadcrut5gl,rss,uah/from:1979/mean:12" caption="As published, each with a baseline of its own." />
+
+Clearly they are very similar, but there is an offset between them.
+
+If you think about the different baseline periods, the reason for this is obvious. GISTEMP has the
+earliest, when temperatures were cooler, so its anomalies are always higher. HadCRUT5 and RSS are
+somewhere in the middle, and UAH has the most recent, warmest baseline, so its anomalies are the
+lowest.
+
+### Shifting the sources
+
+To make a fairer comparison we need to give them all the same baseline. Any period will do if all of
+them cover it, but a long one is best, so that one El Niño doesn't tip the balance. I use January
+1981 to December 2010, which was UAH's own baseline until they moved it.
+
+The average of each series over that period is how far it has to move:
+
+| Source | Average over 1981–2010 |
+|---|---|
+| GISTEMP | +0.42°C |
+| HadCRUT5 | +0.35°C |
+| RSS | +0.14°C |
+| UAH | −0.14°C |
+
+I used to work these out and type them into an Offset step for each series, and then they went out
+of date. The **Baseline** step now does it for you, for however many datasets you give it. It wants
+2011 as the end, because that is "up to but not including", so the last month is December 2010.
+
+<Graph path="gistemp,hadcrut5gl,rss,uah/from:1979/baseline:1981:2011/mean:12" caption="The same four, each shifted to average zero over 1981–2010." nodes />
+
+This clearly removes the overall offset, but there are still differences in range, particularly in
+the peaks around El Niños such as 1998. My guess is that the satellite air temperatures (UAH and RSS)
+are more sensitive to short-term influences like this than the land and sea temperatures (HadCRUT5
+and GISTEMP).
+
+Now we can do a fair comparison of recent history:
+
+<Graph path="gistemp,hadcrut5gl,rss,uah/baseline:1981:2011/last:12" caption="The latest 12 months of each, on the same baseline." />
+
+Moving a baseline makes no difference when you're looking for trends or cycles. It only slides the
+whole series up or down.

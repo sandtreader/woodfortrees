@@ -33,6 +33,7 @@
       "description": "Land and sea surface temperature anomaly, with sea ice from air temperatures",
       "provider": "Berkeley Earth",
       "page": "https://berkeleyearth.org/data/",
+      "citation": "Rohde, R.A. and Z. Hausfather (2020), The Berkeley Earth Land/Ocean Temperature Record. Earth Syst. Sci. Data, 12, 3469-3479, doi:10.5194/essd-12-3469-2020",
       "terms": "CC BY-NC 4.0 (non-commercial use only)",
       "termsUrl": "https://creativecommons.org/licenses/by-nc/4.0/",
       "unit": "°C",
@@ -115,6 +116,7 @@
       "description": "Pacific Decadal Oscillation index, from ERSST v5",
       "provider": "NOAA National Centers for Environmental Information",
       "page": "https://www.ncei.noaa.gov/access/monitoring/pdo/",
+      "citation": "Zhang, Y., J.M. Wallace and D.S. Battisti (1997), ENSO-like interdecadal variability: 1900-93. J. Climate, 10, 1004-1020, doi:10.1175/1520-0442(1997)010<1004:ELIV>2.0.CO;2",
       "format": {"layout": "years", "missing": [99.99], "expect": ["ERSST PDO Index:", "Year Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec"]}
     },
     "amo": {

@@ -1,4 +1,5 @@
 import type { Dataset, Graph, GraphNode, NodeResult } from "../engine";
+import { plain } from "../engine/modules/helpers";
 import type { Catalogue, CatalogueEntry } from "../model/catalogue";
 
 export interface Summary {
@@ -25,6 +26,17 @@ export function summarise(graph: Graph, results: Map<string, NodeResult>): Summa
     loading: issues.some((i) => i.severity === "pending"),
     problems: [...new Set(problems)],
   };
+}
+
+/** How many of each make a century. A slope is only per something shorter if there is under a year of data. */
+const IN_A_CENTURY: Record<string, number> = { decade: 10, year: 100 };
+
+/** The slope of the first trend, such as "2.4°C/century", or undefined if there isn't one that can be put that way. */
+export function perCentury(datasets: Dataset[]): string | undefined {
+  const info = datasets.map((d) => d.history.at(-1)).find((step) => step?.module === "trend")?.info;
+  const times = info && IN_A_CENTURY[info.per!];
+  if (!times) return undefined;
+  return `${plain((Number(info.slope) * times).toFixed(1))}${info.unit ?? ""}/century`;
 }
 
 /** The datasets that are drawn, each once. An average has its sources in its place. */

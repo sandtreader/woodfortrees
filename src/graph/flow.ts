@@ -3,11 +3,12 @@
 import { Position, type Edge, type Node, type NodeHandle } from "@xyflow/react";
 import { useMemo, useRef } from "react";
 import { curveStyle } from "../chart/style";
-import { modules, type GraphEdge, type NodeResult, type PortDefinition } from "../engine";
+import type { GraphEdge, NodeResult } from "../engine";
 import type { Catalogue } from "../model/catalogue";
 import type { PlacedGraph, PlacedNode } from "../model/document";
 import { NODE } from "../model/layout";
 import { curvesByWire, type Curve } from "./curves";
+import { hasPort } from "./ports";
 import { issueText, nodeText, problemsOf, slopeText } from "./text";
 
 export type FlowNode = Node<{
@@ -53,11 +54,6 @@ function useSame<T extends { id: string }>(items: T[]): T[] {
     last.current = new Map(same.map((item) => [item.id, item]));
     return same;
   }, [items]);
-}
-
-/** One that we don't know may have both, so that its wires can be drawn. */
-export function hasPort(type: string, direction: PortDefinition["direction"]): boolean {
-  return modules.find((m) => m.type === type)?.ports.some((p) => p.direction === direction) ?? true;
 }
 
 function flowNode(node: PlacedNode, result: NodeResult | undefined, catalogue: Catalogue, selected: boolean): FlowNode {
