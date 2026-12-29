@@ -298,7 +298,8 @@ address looks no different from a new one.
 
 An Export button offers PNG, SVG and CSV. The browser makes them, and nothing goes to
 the server. Each has the graph's address and the date in it, as the data changes from
-month to month, and says where the data came from.
+month to month, and says where the data came from. The menu's first entry, Copy link,
+copies the graph's address.
 
 - **SVG and PNG** are a picture to put on a page: the chart at 1200 × 600, the legend
   above it and the credits below, always in the light colours and at the same size

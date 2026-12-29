@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { writeCsv } from "../chart/csv";
 import { fileName, type About } from "../chart/export";
 import { toPng } from "../chart/png";
@@ -13,26 +13,51 @@ const kinds: { extension: string; label: string; make: Make }[] = [
   { extension: "csv", label: "CSV data", make: (datasets, about) => new Blob([writeCsv(datasets, about)], { type: "text/csv" }) },
 ];
 
+const problems = {
+  "not copied": "Your browser wouldn't copy it. The link is the address at the top of the page.",
+  "not made": "Your browser couldn't make that, so please try another.",
+};
+
 interface ExportMenuProps {
   datasets: Dataset[];
   /** Asked for only when it is needed. */
   about: () => About;
 }
 
-/** A button with a list of what the chart can be saved as. */
+/** A button with a list: copying the link, then what the chart can be saved as. */
 export function ExportMenu({ datasets, about }: ExportMenuProps) {
   const id = useId();
   const menu = useRef<HTMLDivElement>(null);
-  const [failed, setFailed] = useState(false);
+  const [outcome, setOutcome] = useState<"copied" | keyof typeof problems>();
+
+  // Long enough to read that it worked. Closing the menu sooner clears the outcome, and so stops the timer
+  useEffect(() => {
+    if (outcome !== "copied") return;
+    const timer = setTimeout(() => menu.current?.hidePopover(), 1000);
+    return () => clearTimeout(timer);
+  }, [outcome]);
+
+  async function copy() {
+    setOutcome(undefined);
+    try {
+      // Safari only allows this straight after the click, so nothing can be awaited before it.
+      // There is no clipboard at all on plain http, which ends up below too
+      await navigator.clipboard.writeText(about().address);
+      setOutcome("copied");
+    } catch (error) {
+      console.error(error);
+      setOutcome("not copied");
+    }
+  }
 
   async function save({ extension, make }: (typeof kinds)[number]) {
-    setFailed(false);
+    setOutcome(undefined);
     try {
       download(await make(datasets, about()), fileName(datasets, extension));
       menu.current?.hidePopover();
     } catch (error) {
       console.error(error);
-      setFailed(true);
+      setOutcome("not made");
     }
   }
 
@@ -42,10 +67,15 @@ export function ExportMenu({ datasets, about }: ExportMenuProps) {
       {/* The browser closes it on Escape or a click elsewhere */}
       <div
         id={id} ref={menu} popover="auto" className="export-menu"
-        onToggle={(event) => event.newState === "closed" && setFailed(false)}
+        onToggle={(event) => event.newState === "closed" && setOutcome(undefined)}
       >
+        {/* Around the button, as some screen readers don't notice changes marked inside one */}
+        <div role="status">
+          <button type="button" onClick={copy}>{outcome === "copied" ? "Link copied" : "Copy link"}</button>
+        </div>
+        <hr />
         {kinds.map((kind) => <button key={kind.extension} type="button" onClick={() => save(kind)}>{kind.label}</button>)}
-        {failed && <p role="alert">Your browser couldn't make that, so please try another.</p>}
+        {outcome && outcome !== "copied" && <p role="alert">{problems[outcome]}</p>}
       </div>
     </>
   );
