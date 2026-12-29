@@ -26,7 +26,7 @@ export function keepHarmonics(inputs: Dataset[], keep: (k: number, total: number
   return perDataset(inputs, (d) => {
     const { axis } = d;
     if (axis.kind !== "frequency") return { error: "This needs harmonics, so put a Fourier before it." };
-    // By harmonic, not index, because a Range may have cut some out
+    // By harmonic, not index, because a From may have cut some out
     const filter = (values: Float64Array) => values.map((v, i) => (keep(positionAt(axis, i), axis.total) ? v : 0));
     return { output: { ...d, values: filter(d.values), ...(d.imag && { imag: filter(d.imag) }) } };
   });

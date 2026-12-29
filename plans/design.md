@@ -70,7 +70,7 @@ Gaps stay in place as NaN, so nothing shifts in time.
 | Group | Modules |
 |---|---|
 | Source | Dataset, Test signal |
-| Select | Range (from, to), Last, Every |
+| Select | From, To, Last, Every |
 | Transform | Scale, Offset, Baseline*, Normalise, Detrend, Derivative, Integral, Log |
 | Averaging | Mean, Isolate, Compress |
 | Across datasets | Average* |
@@ -212,8 +212,8 @@ through. The additions:
   name.
 - **`~`** before a source means that its wire is switched off.
 - **`none`** is a source with nothing in it, for a step that has no input yet.
-- **`baseline:from:to`** and **`average`** are new steps, and `range:from:to` is another
-  way to write a `from` and a `to`. Any of the times can be blank.
+- **`baseline:from:to`** and **`average`** are new steps. Either time can be blank, as can
+  that of a `from` or a `to`.
 - **Dates** work as well as years: `from:1979-06`, `from:2026-12-25T0930`. A time of day
   has no colons, since those separate values.
 
@@ -224,7 +224,9 @@ How it becomes a graph:
 - A point with a name is only shared by that name, which keeps two nodes apart that are
   otherwise the same, such as a copy just made.
 - `gistemp-land` still means `gistemp-dts`.
-- A `from` and `to` side by side become one Range. Decimal years still work.
+- `from` and `to` are a node each, in the order they are given. Decimal years still work.
+- `range:from:to` was once a step, so it is still read, as a From and then a To without
+  whichever is blank. It is never written.
 - `wti`, `jisao-pdo` and `pmod` are not drawn; a notice offers their replacements.
 - Retired datasets are drawn, with a notice that says when they end and links to
   the same graph with the successor.
@@ -325,6 +327,25 @@ copies the graph's address.
 - ReactFlow's small credit stays in the corner, as its authors ask of anyone who
   doesn't subscribe.
 
+### Old style
+
+For those used to the old site's form, a button beside Fit and Tidy shows the same graph as
+a table instead, and Graphical goes back. The browser remembers which was used last.
+
+- Each curve is a column: its data, its steps, and a blank step that adds another. A node
+  that several curves go through is in all of their columns.
+- Just looking changes nothing. A change to the table makes the nodes again from the columns:
+  neighbours with the same steps share them, and columns share nodes as far as they start
+  the same. Only neighbours, as anything else would change the order of the curves, and so
+  their colours.
+- If the wiring is as before, only the setting changes and no node moves. Otherwise the
+  graph is tidied.
+- An Average makes one curve of several, so it can't be a step in a column. It is there as
+  its column's data, "Average of GISTEMP, RSS", and what feeds it stays as it is.
+- Nodes that aren't wired to the Graph aren't in the table. It says so, and keeps them.
+- A new column isn't in the graph until something is chosen in it.
+- More than 100 curves are too many for a table, as they are for the chart.
+
 ## Site
 
 Astro wraps the app. It is one package, one build and one domain, and the app is
@@ -406,6 +427,7 @@ is in v1.
 src/engine/    datasets, axes, modules, evaluation
 src/model/     document, store, addresses
 src/graph/     node editor
+src/columns/   the old style of editor, a table
 src/chart/     chart and export
 src/panels/    palette, Inspector, toolbar
 src/app/       startup, catalogue loading

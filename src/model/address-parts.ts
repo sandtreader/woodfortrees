@@ -1,7 +1,7 @@
 // How each node is written in an address, for readAddress() and writeAddress(). People have links with these in, so never
 // change what one means.
 
-import { indexAt, modules, type GraphNode, type ParamDefinition, type Params, type ParamValue } from "../engine";
+import { indexAt, modules, type GraphNode, type ParamDefinition, type ParamValue } from "../engine";
 
 /** A node before it has a place in the graph. */
 export type Part = Omit<GraphNode, "id">;
@@ -11,8 +11,8 @@ const paramOf = (type: string, name: string) => definitions.get(type)!.params.fi
 
 const shapes = paramOf("test-signal", "shape").options!;
 const cycles = paramOf("test-signal", "cycles");
-/** The two steps that aren't called what their module is. Each sets one end of a Range. */
-const rangeEnds = new Map(["from", "to"].map((name) => [name, paramOf("range", name)]));
+/** What "range:1981:2011" stands for. It was once a step, so some links have it, but we no longer write it. */
+const rangeSteps = ["from", "to"];
 
 export function isSource(type: string): boolean {
   return definitions.get(type)?.ports.every((p) => p.direction === "output") ?? false;
@@ -34,47 +34,41 @@ export function readSignal(source: string, tell: (message: string) => void): Par
 /** Steps such as "mean:12", one after another. */
 export function readSteps(steps: string[], tell: (message: string) => void): Part[] {
   const parts: Part[] = [];
-  /** The last step, if it is a Range from a from or a to, as the other can still join it. */
-  let half: Params | undefined;
   for (const text of steps) {
     const [name = "", ...values] = text.split(":");
-    const end = rangeEnds.get(name);
-    const wanted = end ? [end] : paramsOfStep(name);
+    const wanted = paramsOfStep(name);
     if (!wanted) {
       tell(`There is no step called “${name}”, so we have left it out.`);
       continue;
     }
     const found = wanted.map((param, i) => ({ param, value: readValue(param, values[i]) }));
-    const bad = found.find(({ value }) => value === undefined || (end && value === ""));
+    const bad = found.find(({ value }) => value === undefined);
     if (bad) {
       tell(`The step “${name}” needs ${whatIsWanted(bad.param, wanted.length)}, so we have left it out.`);
       continue;
     }
-    const params: Params = Object.fromEntries(found.map(({ param, value }) => [param.name, value!]));
-    if (end && half?.[name] === "") {
-      half[name] = params[name]!;
+    if (name === "range") {
+      const ends = found.map(({ value }, i) => ({ type: rangeSteps[i]!, params: { time: value! } }));
+      parts.push(...ends.filter((end) => end.params.time));
       continue;
     }
-    half = end && { from: "", to: "", ...params };
-    parts.push({ type: end ? "range" : name, params: half ?? params });
+    parts.push({ type: name, params: Object.fromEntries(found.map(({ param, value }) => [param.name, value!])) });
   }
   return parts;
 }
 
-/** The opposite. `afterRange` is for a node that comes straight after a Range, since a from there could join that. */
-export function writePart({ type, params }: Part, afterRange = false): string {
+/** The opposite. */
+export function writePart({ type, params }: Part): string {
   const values = definitions.get(type)?.params.map((p) => writeValue(params[p.name] ?? p.default)) ?? [];
   const [first = "", second = ""] = values;
   if (type === "dataset") return first;
   if (type === "test-signal") return first === "noise" ? first : `${first}:${second}`;
-  if (type === "range" && !afterRange && (first || second)) {
-    return [first && `from:${first}`, second && `to:${second}`].filter(Boolean).join("/");
-  }
   return [writeValue(type), ...values].join(":").replace(/:+$/, "");
 }
 
 /** What the values after a step's name are for, in order, or undefined if there is no such step. */
 function paramsOfStep(name: string): ParamDefinition[] | undefined {
+  if (name === "range") return rangeSteps.map((type) => paramOf(type, "time"));
   const definition = definitions.get(name);
   return definition?.ports.length === 2 ? definition.params : undefined;
 }

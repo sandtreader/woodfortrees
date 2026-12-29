@@ -50,38 +50,44 @@ describe("test-signal", () => {
   });
 });
 
-describe("range", () => {
-  it("keeps from the start up to but not including the end", () => {
-    const d = runOne("range", dataset(upTo(36), monthly(2000)), { from: "2001", to: "2002" });
-    expect(d.axis).toEqual(monthly(2001));
-    expect(list(d.values)).toEqual(upTo(12).map((i) => i + 12));
+describe("from and to", () => {
+  const from = (d: Dataset, time?: string) => runOne("from", d, time === undefined ? {} : { time });
+  const to = (d: Dataset, time?: string) => runOne("to", d, time === undefined ? {} : { time });
+
+  it("keep from the start up to but not including the end", () => {
+    const input = dataset(upTo(36), monthly(2000));
+    expect(from(input, "2001").axis).toEqual(monthly(2001));
+    expect(list(from(input, "2001").values)).toEqual(upTo(24).map((i) => i + 12));
+    expect(to(input, "2002").axis).toEqual(monthly(2000));
+    expect(list(to(input, "2002").values)).toEqual(upTo(24));
+    for (const d of [to(from(input, "2001"), "2002"), from(to(input, "2002"), "2001")]) {
+      expect(d.axis).toEqual(monthly(2001));
+      expect(list(d.values)).toEqual(upTo(12).map((i) => i + 12));
+    }
   });
 
-  it("leaves blank ends alone", () => {
+  it("keep everything if they are blank", () => {
     const input = dataset(upTo(24), monthly(2000));
-    expect(runOne("range", input).values).toHaveLength(24);
-    expect(runOne("range", input, { from: "2001" }).values).toHaveLength(12);
-    expect(runOne("range", input, { to: "2000-03" }).values).toHaveLength(2);
+    for (const d of [from(input), from(input, ""), to(input), to(input, " ")]) expect(d.values).toHaveLength(24);
   });
 
-  it("works on days and uneven times", () => {
-    expect(list(runOne("range", dataset(upTo(60), daily("2024-01-01")), { from: "2024-02-28", to: "2024-03" }).values)).toEqual([59, 60]);
+  it("work on days and uneven times", () => {
+    expect(list(to(from(dataset(upTo(60), daily("2024-01-01")), "2024-02-28"), "2024-03").values)).toEqual([59, 60]);
     const prices = dataset([10, 11, 12], uneven("2026-12-24", "2026-12-28", "2026-12-29"));
-    const d = runOne("range", prices, { from: "2026-12-25" });
-    expect(d.axis).toEqual(uneven("2026-12-28", "2026-12-29"));
+    expect(from(prices, "2026-12-25").axis).toEqual(uneven("2026-12-28", "2026-12-29"));
   });
 
-  it("cuts complex harmonics", () => {
+  it("cut complex harmonics", () => {
     const axis: Axis = { kind: "frequency", start: 0, step: 1, total: 4, time: monthly(2000) as never };
-    const d = runOne("range", dataset([1, 2, 3, 4], axis, { imag: Float64Array.from([5, 6, 7, 8]) }), { from: "1", to: "3" });
+    const d = to(from(dataset([1, 2, 3, 4], axis, { imag: Float64Array.from([5, 6, 7, 8]) }), "1"), "3");
     expect(d.axis).toEqual({ ...axis, start: 1 });
     expect([list(d.values), list(d.imag)]).toEqual([[2, 3], [6, 7]]);
   });
 
-  it("says so when it can't read a time, or nothing is left", () => {
-    expect(run("range", [dataset([1])], { from: "soon" })).toMatchObject({ outputs: [], issues: [{ severity: "error", message: expect.stringContaining("soon") }] });
-    expect(run("range", [dataset([1])], { from: "2050" })).toMatchObject({ outputs: [], issues: [{ severity: "warning" }] });
-    expect(run("range", [dataset(upTo(36))], { from: "2002", to: "2001" }).outputs).toEqual([]);
+  it.each(["from", "to"])("say so when %s can't read a time, or nothing is left", (type) => {
+    expect(run(type, [dataset([1])], { time: "soon" })).toMatchObject({ outputs: [], issues: [{ severity: "error", message: expect.stringContaining("soon") }] });
+    const past = type === "from" ? "2050" : "1950";
+    expect(run(type, [dataset([1])], { time: past })).toMatchObject({ outputs: [], issues: [{ severity: "warning" }] });
   });
 });
 

@@ -32,7 +32,7 @@ export function NodePicture({ path, catalogue }: NodePictureProps) {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const wires = edges.map((e) => ({ ...e, from: byId.get(e.source)!, to: byId.get(e.target)! }));
   const title = (node: PlacedNode) => nodeText(node, catalogue).title;
-  const label = wires.map(({ from, to, disabled }) => `${title(from)} to ${title(to)}${disabled ? " (off)" : ""}`).join(", ");
+  const label = wires.map(({ from, to, disabled }) => `${title(from)} into ${title(to)}${disabled ? " (off)" : ""}`).join(", ");
 
   // The first box is at 0, 0
   const width = Math.max(...nodes.map((n) => n.position.x)) + NODE.width + 2 * EDGE;

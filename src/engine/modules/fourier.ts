@@ -21,7 +21,8 @@ export const fourierModule: ModuleDefinition = {
       }
       if (values.every(Number.isNaN)) return { error: "There is no data here to transform, so choose a different dataset or period." };
       if (values.some(Number.isNaN)) {
-        const message = "Fourier can't work with gaps, so they were filled with straight lines; use Range to avoid them if they are long.";
+        const message =
+          "Fourier can't work with gaps, so they were filled with straight lines; if they are long, leave them out with From or To.";
         warnings.push({ severity: "warning", message, dataset: d.name });
       }
       const { re, im } = fourier({ re: bridge(values), im: new Float64Array(values.length) }, "forward");

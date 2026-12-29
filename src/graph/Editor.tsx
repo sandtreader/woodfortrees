@@ -1,7 +1,8 @@
 import { Background, BackgroundVariant, ReactFlow, ReactFlowProvider, useReactFlow } from "@xyflow/react";
 import "@xyflow/react/style.css";
 import type { Change } from "@sandtreader/collab/protocol";
-import { useEffect, useRef, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { ColumnEditor } from "../columns/ColumnEditor";
 import type { NodeResult } from "../engine";
 import type { Catalogue } from "../model/catalogue";
 import type { PlacedGraph } from "../model/document";
@@ -29,6 +30,9 @@ export interface EditorProps {
   results: Map<string, NodeResult>;
 }
 
+type Style = "graph" | "table";
+const KEY = "wft.editor";
+
 const nodeTypes = { module: ModuleNode };
 const edgeTypes = { wire: Wire };
 const labels = {
@@ -37,18 +41,25 @@ const labels = {
   "edge.a11yDescription.default": "Press Enter or Space to select this wire. Delete then removes it, and Escape lets it go.",
 };
 
-/** The node graph, with the palette and Inspector floating over it. Fills its parent. */
+/** The node graph, or a table instead for those who chose that. Fills its parent. */
 export function Editor(props: EditorProps) {
+  const [style, setStyle] = useState(readStyle);
+  function change(next: Style) {
+    setStyle(next);
+    keepStyle(next);
+  }
+  if (style === "table") return <ColumnEditor {...props} onGraphical={() => change("graph")} />;
   return (
     <ReactFlowProvider>
       <StoreContext value={props.store}>
-        <Canvas {...props} />
+        <Canvas {...props} onTable={() => change("table")} />
       </StoreContext>
     </ReactFlowProvider>
   );
 }
 
-function Canvas({ store, graph, catalogue, results }: EditorProps) {
+/** The nodes and wires, with the palette and Inspector floating over them. */
+function Canvas({ store, graph, catalogue, results, onTable }: EditorProps & { onTable: () => void }) {
   const editor = useRef<HTMLDivElement>(null);
   const { screenToFlowPosition } = useReactFlow();
   const view = useView(editor);
@@ -142,6 +153,7 @@ function Canvas({ store, graph, catalogue, results }: EditorProps) {
         <Background variant={BackgroundVariant.Lines} gap={24} />
       </ReactFlow>
       <div className="editor-tools">
+        <button type="button" title="Edit in a table, as on the old site" onClick={onTable}>Old style</button>
         <button type="button" title="Show everything" onClick={view.fit}>Fit</button>
         <button type="button" title="Put the nodes in order" onClick={tidyUp}>Tidy</button>
       </div>
@@ -171,4 +183,20 @@ function whatIsAt(editor: HTMLElement, x: number, y: number): { wire?: string } 
   const hits = elements.map((el) => el.closest<HTMLElement | SVGElement>(".react-flow__node, .react-flow__edge"));
   const hit = hits.find((el) => el);
   return { wire: hit?.classList.contains("react-flow__edge") ? hit.dataset.id : undefined };
+}
+
+// The browser may not let us keep anything, which doesn't matter
+
+function readStyle(): Style {
+  try {
+    return localStorage.getItem(KEY) === "table" ? "table" : "graph";
+  } catch {
+    return "graph";
+  }
+}
+
+function keepStyle(style: Style): void {
+  try {
+    localStorage.setItem(KEY, style);
+  } catch {}
 }

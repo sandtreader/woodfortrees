@@ -12,7 +12,7 @@ describe("a picture of a node graph", () => {
     const elements = draw("gistemp,rss/from:1979/mean:12");
     expect(elements.filter((e) => e.name === "rect")).toHaveLength(5);
     const texts = elements.filter((e) => e.name === "text").map((e) => e.text);
-    expect(texts).toEqual(["GISTEMP", "Dataset", "RSS", "Dataset", "Range", "from 1979", "Mean", "12", "Graph"]);
+    expect(texts).toEqual(["GISTEMP", "Dataset", "RSS", "Dataset", "From", "1979", "Mean", "12", "Graph"]);
   });
 
   it("has a wire for each connection, from the right of one box to the left of another", () => {
@@ -43,6 +43,6 @@ describe("a picture of a node graph", () => {
   it("says in words what it shows", () => {
     const [svg] = draw("gistemp,rss/mean:12");
     expect(svg!.attributes.role).toBe("img");
-    expect(svg!.attributes["aria-label"]).toBe("Node graph: GISTEMP to Mean, RSS to Mean, Mean to Graph");
+    expect(svg!.attributes["aria-label"]).toBe("Node graph: GISTEMP into Mean, RSS into Mean, Mean into Graph");
   });
 });

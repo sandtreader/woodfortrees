@@ -11,7 +11,7 @@ const input = dataset(golden.input.values, monthly(1979));
 
 /** Our module for each old step, and what its number means. */
 const translate: Record<string, [string, string?]> = {
-  from: ["range", "from"], to: ["range", "to"], last: ["last", "samples"], every: ["every", "samples"],
+  from: ["from", "time"], to: ["to", "time"], last: ["last", "samples"], every: ["every", "samples"],
   scale: ["scale", "factor"], offset: ["offset", "amount"], normalise: ["normalise"], detrend: ["detrend", "amount"],
   derivative: ["derivative"], integral: ["integral"], log: ["log"], mean: ["mean", "samples"], isolate: ["isolate", "samples"],
   compress: ["compress", "samples"], trend: ["trend"], window: ["window"], fourier: ["fourier"], magnitude: ["magnitude"],
@@ -24,7 +24,7 @@ function ours(command: string): Dataset {
   while (words.length) {
     const [type, param] = translate[words.shift()!]!;
     const value = param && words.shift()!;
-    const params: Params = param ? { [param]: type === "range" ? value! : Number(value) } : {};
+    const params: Params = param ? { [param]: param === "time" ? value! : Number(value) } : {};
     d = runOne(type, d, params);
   }
   return d;

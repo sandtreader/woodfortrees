@@ -34,9 +34,7 @@ export function writeAddress(graph: PlacedGraph): string {
 
   function write({ node, inputs }: Point): string {
     if (isSource(node.type)) return writePart(node);
-    const before = inputs[0]?.from;
-    const afterRange = before?.node.type === "range" && !names.has(before);
-    return `${inputs.map(refer).join(",") || "none"}/${writePart(node, afterRange)}`;
+    return `${inputs.map(refer).join(",") || "none"}/${writePart(node)}`;
   }
 
   for (const point of points) {

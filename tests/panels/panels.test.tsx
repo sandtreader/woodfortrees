@@ -76,7 +76,7 @@ describe("the Inspector", () => {
 
   it("offers a choice of shapes, and of times in words", () => {
     expect(inspect("test-signal", { shape: "square", cycles: 1 })).toMatch(/<option[^>]*selected=""[^>]*>square/);
-    expect(inspect("range", { from: "1979", to: "" }, ["new"])).toContain('value="1979"');
+    expect(inspect("from", { time: "1979" }, ["new"])).toContain('value="1979"');
   });
 
   it("offers the datasets in groups, with those no longer updated last", () => {

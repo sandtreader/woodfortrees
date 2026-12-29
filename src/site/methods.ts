@@ -5,8 +5,8 @@ export const methods: Record<string, string> = {
     "The values as published, with nothing done to them but a change of file format. Months with no value stay as gaps.",
   "test-signal":
     "The noise is random but always the same, from Park and Miller’s “minimal standard” generator, so that a graph of it looks the same to everyone.",
-  range:
-    "Keeps a sample if its period starts at or after From, and before To. So from 1981 to 2011 is January 1981 to December 2010. After a Fourier, From and To are harmonics.",
+  from: "Keeps a sample if its period starts at or after Time. So from 1981 begins with January 1981. After a Fourier, Time is a harmonic.",
+  to: "Keeps a sample if its period starts before Time. So to 2011 ends with December 2010. After a Fourier, Time is a harmonic.",
   last: "Counts back from the last sample, even if that has no value.",
   every: "With monthly data that starts in January, 12 keeps the Januaries.",
   scale: "The result is value × factor.",
@@ -31,7 +31,7 @@ export const methods: Record<string, string> = {
   fourier:
     "A discrete Fourier transform, divided by the number of samples, so that harmonic 0 is the mean. The second half mirrors the first. The length doesn’t have to be a power of two. Gaps are filled with straight lines first, with a warning.",
   "inverse-fourier":
-    "The reverse of Fourier. It needs every harmonic, so remove waves with Low-pass or High-pass, which set them to zero, and not with Range, which cuts them out.",
+    "The reverse of Fourier. It needs every harmonic, so remove waves with Low-pass or High-pass, which set them to zero, and not with From or To, which cut them out.",
   "low-pass": "Sets every harmonic above the one given to zero, and their mirror images.",
   "high-pass": "Sets every harmonic below the one given to zero, and their mirror images. From 1 upwards, that takes away the mean.",
   magnitude: "It is the square root of (real part² + imaginary part²). A wave that swings by 1 either side of the mean has a magnitude of 0.5, as the other half is in its mirror image.",

@@ -1,35 +1,8 @@
-// The Inspector's fields. What is typed takes effect on Enter or on leaving the field. Escape puts back the old value, and
-// so does typing something that can't be used.
+// The Inspector's fields: a label, a control, and what it is for.
 
-import { useEffect, useId, useReducer, useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, type PointerEvent, type ReactNode } from "react";
 import type { ParamDefinition } from "../engine";
-import { plain } from "../engine/modules/helpers";
-import type { DocumentStore } from "../model/store";
-import { useGesture } from "./gesture";
-import { readNumber, stepNumber } from "./number";
-
-/** What is being typed, until it is finished. It is in a ref so that handlers see it as it is now: Escape and then
- *  leaving the field must not use what was typed. */
-function useDraft(value: string, use: (text: string) => void) {
-  const draft = useRef<string>(undefined);
-  const [, redraw] = useReducer((n: number) => n + 1, 0);
-  function set(text: string | undefined) {
-    draft.current = text;
-    redraw();
-  }
-  function finish() {
-    const text = draft.current;
-    set(undefined);
-    if (text !== undefined && text !== value) use(text);
-  }
-  function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") finish();
-    if (e.key !== "Escape") return;
-    if (draft.current === undefined) e.currentTarget.blur();
-    else set(undefined);
-  }
-  return { text: draft.current ?? value, set, finish, onKeyDown };
-}
+import { TextBox, useNumber, type NumberProps, type TextProps } from "./boxes";
 
 interface FieldProps {
   param: ParamDefinition;
@@ -53,54 +26,16 @@ function Field({ param, note, children }: FieldProps) {
   );
 }
 
-interface NumberFieldProps {
-  param: ParamDefinition;
-  value: number;
-  note?: string;
-  store: DocumentStore;
-  onChange: (value: number) => void;
-}
-
-export function NumberField({ param, value, note, store, onChange }: NumberFieldProps) {
-  const gesture = useGesture(store);
-  // The value now, even if that is newer than what is drawn
-  const latest = useRef(value);
-  latest.current = value;
-  function change(next: number) {
-    if (next === latest.current) return;
-    latest.current = next;
-    onChange(next);
-  }
-  const { text, set, finish, onKeyDown } = useDraft(plain(value), (typed) => {
-    change(readNumber(typed, param) ?? latest.current);
-  });
-  function step(steps: number) {
-    finish();
-    gesture.start();
-    change(stepNumber(latest.current, steps, param));
-  }
-  function press(e: KeyboardEvent<HTMLInputElement>) {
-    const direction = { ArrowUp: 1, ArrowDown: -1 }[e.key];
-    if (!direction || e.altKey || e.ctrlKey || e.metaKey) return onKeyDown(e);
-    e.preventDefault();
-    step(direction * (e.shiftKey ? 10 : 1));
-  }
-
+export function NumberField({ note, ...props }: NumberProps & { note?: string }) {
+  const { param } = props;
+  const { box, step, stop } = useNumber(props);
   return (
     <Field param={param} note={note}>
       {(id, hint) => (
         <>
-          <input
-            // The number pad on a phone may have no minus sign
-            id={id} type="text" inputMode={param.min === undefined ? "text" : "decimal"} autoComplete="off"
-            value={text} aria-describedby={hint}
-            onChange={(e) => set(e.target.value)}
-            onKeyDown={press}
-            onKeyUp={(e) => { if (e.key === "ArrowUp" || e.key === "ArrowDown") gesture.stop(); }}
-            onBlur={() => { finish(); gesture.stop(); }}
-          />
-          <StepButton label={`${param.label} down`} onStep={(times) => step(-times)} onLetGo={gesture.stop}>−</StepButton>
-          <StepButton label={`${param.label} up`} onStep={step} onLetGo={gesture.stop}>+</StepButton>
+          <input id={id} aria-describedby={hint} {...box} />
+          <StepButton label={`${param.label} down`} onStep={(times) => step(-times)} onLetGo={stop}>−</StepButton>
+          <StepButton label={`${param.label} up`} onStep={step} onLetGo={stop}>+</StepButton>
         </>
       )}
     </Field>
@@ -151,29 +86,8 @@ function StepButton({ label, onStep, onLetGo, children }: StepButtonProps) {
   );
 }
 
-interface TextFieldProps {
-  param: ParamDefinition;
-  value: string;
-  /** Whether it can be used. */
-  accepts: (text: string) => boolean;
-  onChange: (value: string) => void;
-}
-
-export function TextField({ param, value, accepts, onChange }: TextFieldProps) {
-  const { text, set, finish, onKeyDown } = useDraft(value, (typed) => {
-    const next = typed.trim();
-    if (next !== value && accepts(next)) onChange(next);
-  });
-  return (
-    <Field param={param}>
-      {(id, hint) => (
-        <input
-          id={id} type="text" autoComplete="off" spellCheck={false} value={text} aria-describedby={hint}
-          onChange={(e) => set(e.target.value)} onKeyDown={onKeyDown} onBlur={finish}
-        />
-      )}
-    </Field>
-  );
+export function TextField({ param, ...props }: TextProps & { param: ParamDefinition }) {
+  return <Field param={param}>{(id, hint) => <TextBox id={id} aria-describedby={hint} {...props} />}</Field>;
 }
 
 interface ChoiceFieldProps {

@@ -35,12 +35,10 @@ describe("the path of an old address", () => {
     ]);
   });
 
-  it("makes one Range of a from and a to side by side, either way round", () => {
-    expect(curves("gistemp/from:1981/to:2011")).toEqual(["dataset(gistemp) range(1981,2011)"]);
-    expect(curves("gistemp/to:2011/from:1981")).toEqual(["dataset(gistemp) range(1981,2011)"]);
-    expect(curves("gistemp/from:1997.5")).toEqual(["dataset(gistemp) range(1997.5,)"]);
-    expect(curves("gistemp/to:2011/mean:12/from:1981")).toEqual(["dataset(gistemp) range(,2011) mean(12) range(1981,)"]);
-    expect(curves("gistemp/from:1981/from:1990")).toEqual(["dataset(gistemp) range(1981,) range(1990,)"]);
+  it("has a From and a To, in the order they are given", () => {
+    expect(curves("gistemp/from:1981/to:2011")).toEqual(["dataset(gistemp) from(1981) to(2011)"]);
+    expect(curves("gistemp/to:2011/mean:12/from:1997.5")).toEqual(["dataset(gistemp) to(2011) mean(12) from(1997.5)"]);
+    expect(curves("gistemp/from/to:")).toEqual(["dataset(gistemp) from() to()"]);
   });
 
   it("can use every step the old site had", () => {
@@ -75,7 +73,7 @@ describe("the path of an old address", () => {
 
   it("shares the steps that several curves start with", () => {
     const { nodes } = read("uah/from:1990/mean:12/plot/uah/from:1990/trend/plot/uah").graph;
-    expect(nodes.map((n) => n.type).sort()).toEqual(["dataset", "graph", "mean", "range", "trend"]);
+    expect(nodes.map((n) => n.type).sort()).toEqual(["dataset", "from", "graph", "mean", "trend"]);
   });
 
   it("draws the same curve only once", () => {
@@ -160,7 +158,7 @@ describe("what new addresses can have", () => {
 
   it("names a point, to go on from later", () => {
     expect(drawn("gistemp/from:1979/as:a/plot/rss/offset:-0.14/as:b/plot/a,b/average")).toEqual({
-      curves: ["average()[range(1979,)[dataset(gistemp)] offset(-0.14)[dataset(rss)]]"], loose: [], count: 5,
+      curves: ["average()[from(1979)[dataset(gistemp)] offset(-0.14)[dataset(rss)]]"], loose: [], count: 5,
     });
     expect(drawn("gistemp/mean:12/as:a/plot/a/plot/a/trend")).toEqual({
       curves: ["mean(12)[dataset(gistemp)]", "trend()[mean(12)[dataset(gistemp)]]"], loose: [], count: 3,
@@ -221,27 +219,29 @@ describe("what new addresses can have", () => {
     expect(drawn("rss,uah/average/plot/rss,~uah/average").count).toBe(4);
   });
 
-  it("has a Baseline and a Range with two times, and either can be blank", () => {
-    const steps = ["baseline:1981:2011", "baseline:1981", "baseline::2011", "baseline", "baseline::", "range:1981:2011", "range::2011", "range"];
+  it("has a Baseline with two times, and either can be blank", () => {
+    const steps = ["baseline:1981:2011", "baseline:1981", "baseline::2011", "baseline", "baseline::"];
     expect(steps.map((step) => drawn(`rss/${step}`).curves[0]!.replace("[dataset(rss)]", ""))).toEqual([
-      "baseline(1981,2011)", "baseline(1981,)", "baseline(,2011)", "baseline(,)", "baseline(,)", "range(1981,2011)", "range(,2011)", "range(,)",
+      "baseline(1981,2011)", "baseline(1981,)", "baseline(,2011)", "baseline(,)", "baseline(,)",
     ]);
   });
 
-  it("makes one Range only of a from and a to", () => {
-    expect(drawn("rss/range:1981/to:2011").curves).toEqual(["range(,2011)[range(1981,)[dataset(rss)]]"]);
-    expect(drawn("rss/from:1981/range::2011").curves).toEqual(["range(,2011)[range(1981,)[dataset(rss)]]"]);
-    expect(drawn("rss/from:1981/as:a/to:2011").curves).toEqual(["range(,2011)[range(1981,)[dataset(rss)]]"]);
+  it("still reads a range, which was once a step, as a From and a To", () => {
+    const paths = ["rss/range:1981:2011", "rss/range:1981", "rss/range::2011", "rss/range", "rss/range::/mean:12"];
+    expect(paths.map((path) => drawn(path).curves[0])).toEqual([
+      "to(2011)[from(1981)[dataset(rss)]]", "from(1981)[dataset(rss)]", "to(2011)[dataset(rss)]", "dataset(rss)", "mean(12)[dataset(rss)]",
+    ]);
+    expect(messages("rss/range:1981:soon")).toEqual(["The step “range” needs years or dates, so we have left it out."]);
   });
 
   it("has dates as well as years, and very small numbers", () => {
-    expect(drawn("rss/from:1979-06/to:2026-12-25").curves).toEqual(["range(1979-06,2026-12-25)[dataset(rss)]"]);
-    expect(drawn("rss/range:2026-12-25T0930:2026-12-25T093005.250Z").curves).toEqual([
-      "range(2026-12-25T09:30,2026-12-25T09:30:05.250Z)[dataset(rss)]",
+    expect(drawn("rss/from:1979-06/to:2026-12-25").curves).toEqual(["to(2026-12-25)[from(1979-06)[dataset(rss)]]"]);
+    expect(drawn("rss/baseline:2026-12-25T0930:2026-12-25T093005.250Z").curves).toEqual([
+      "baseline(2026-12-25T09:30,2026-12-25T09:30:05.250Z)[dataset(rss)]",
     ]);
     expect(drawn("rss/scale:1e-7/offset:-2.5e+30").curves).toEqual(["offset(-2.5e+30)[scale(1e-7)[dataset(rss)]]"]);
     // As the old site read them
-    expect(drawn("rss/from:1979-13").curves).toEqual(["range(1979,)[dataset(rss)]"]);
+    expect(drawn("rss/from:1979-13").curves).toEqual(["from(1979)[dataset(rss)]"]);
   });
 
   it("says what is wrong with a time or a name, and carries on without it", () => {

@@ -1,0 +1,83 @@
+/* The lists and boxes themselves are in panels.css, as the Inspector's are the same */
+.column-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+:where(.column-editor) p { margin: 0; }
+/* Only this scrolls, so that the bar is always in reach */
+.column-table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.column {
+  flex: none;
+  width: 256px;
+  padding: 8px 10px 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-wrap: break-word;
+}
+.column header { display: flex; align-items: center; gap: 4px; }
+.column h2 { flex: 1; margin: 0; font-size: 13px; }
+.column header button { padding: 1px 6px; }
+.column.is-off > :not(header), .column.is-off h2 { opacity: 0.55; }
+.column-source { margin-top: 6px; }
+.column-note { color: var(--muted); }
+.column-source > * + *, .column-notes > * + * { margin-top: 4px; }
+
+/* A list with its box beside it, or below if it would be too narrow to read */
+.column-choice { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; min-width: 0; }
+.column-choice select { flex: 1 1 110px; }
+.column-settings { display: flex; align-items: baseline; gap: 4px; }
+.column-settings input { width: 60px; font-variant-numeric: tabular-nums; }
+/* With room for a whole date */
+.column-settings .time-box { width: 84px; }
+/* Two boxes have a line to themselves */
+.column-settings:has(input + input) { flex: 1 0 100%; }
+.column-settings input:has(+ input), .column-settings input + input { flex: 1; min-width: 0; }
+
+.column-steps { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.column-steps li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 4px 6px;
+  align-items: baseline;
+}
+.column-steps li + li { margin-top: 4px; }
+.column-steps li::before { content: counter(step); color: var(--muted); font-size: 11px; text-align: right; }
+.column-steps .issues { grid-column: 2; }
+
+.column-notes {
+  flex: none;
+  max-height: 35%;
+  overflow-y: auto;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+}
+.column-bar { flex: none; display: flex; gap: 6px; padding: 6px 10px; border-top: 1px solid var(--border); }
+
+/* Easier to hit with a finger */
+@media (any-pointer: coarse) {
+  .column { width: 280px; }
+  .column header button { padding: 5px 12px; }
+  .column-choice select, .column-settings input { padding-block: 6px; }
+  .column-settings input { width: 72px; }
+  .column-settings .time-box { width: 108px; }
+  .column-steps li + li { margin-top: 8px; }
+  .column-bar button { padding: 6px 14px; }
+}

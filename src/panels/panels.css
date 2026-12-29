@@ -111,7 +111,8 @@
 .field { display: grid; grid-template-columns: 60px 1fr; gap: 2px 8px; align-items: baseline; }
 .field label { color: var(--muted); }
 .field-value { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
-.field input, .field select {
+/* The table's columns have the same ones */
+:is(.field, .column) :is(input, select) {
   font: inherit;
   color: inherit;
   background: var(--page);
@@ -158,5 +159,5 @@
   .panel .inspector-actions button { padding: 5px 12px; }
   .panel .step, .panel .inputs button { width: 32px; height: 32px; }
   /* Safari on a phone zooms in on anything smaller */
-  .field input, .field select { font-size: 16px; }
+  :is(.field, .column) :is(input, select) { font-size: 16px; }
 }

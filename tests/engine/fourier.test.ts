@@ -81,14 +81,14 @@ describe("fourier modules", () => {
   });
 
   it("filters by harmonic, not position, after a cut", () => {
-    const cut = runOne("range", spectrum(), { from: "1", to: "30" });
+    const cut = runOne("to", runOne("from", spectrum(), { time: "1" }), { time: "30" });
     const size = runOne("magnitude", runOne("low-pass", cut, { harmonic: 10 }));
     expect(list(size.values)[1]).toBe(1.5); // harmonic 2
     expect(list(size.values)[19]).toBe(0); // harmonic 20
   });
 
   it("won't go back from only part of the harmonics", () => {
-    const cut = runOne("range", spectrum(), { from: "1" });
+    const cut = runOne("from", spectrum(), { time: "1" });
     expect(run("inverse-fourier", [cut])).toMatchObject({ outputs: [], issues: [{ severity: "error" }] });
     const every = runOne("every", spectrum(), { samples: 2 });
     expect(run("inverse-fourier", [every])).toMatchObject({ outputs: [], issues: [{ severity: "error" }] });

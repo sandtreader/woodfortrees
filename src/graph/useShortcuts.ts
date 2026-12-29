@@ -2,14 +2,16 @@ import { useEffect, useEffectEvent } from "react";
 
 type Action = "remove" | "undo" | "redo" | "duplicate" | "selectAll" | "selectNone";
 
-/** Keys that work wherever the focus is, but for text fields, which need them. */
-export function useShortcuts(actions: Record<Action, () => void>): void {
+/** Keys that work wherever the focus is, but for text fields, which need them. Those for actions that aren't given are
+ *  left to the browser. */
+export function useShortcuts(actions: Partial<Record<Action, () => void>>): void {
   const press = useEffectEvent((e: KeyboardEvent) => {
     const action = actionFor(e);
-    if (!action) return;
+    const act = action && actions[action];
+    if (!act) return;
     // The browser would add a bookmark, say
     e.preventDefault();
-    if (!e.repeat || action === "undo" || action === "redo") actions[action]();
+    if (!e.repeat || action === "undo" || action === "redo") act();
   });
   useEffect(() => {
     const listener = (e: KeyboardEvent) => press(e);

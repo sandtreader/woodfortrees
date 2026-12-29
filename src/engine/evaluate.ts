@@ -7,7 +7,7 @@ import { runModule } from "./run";
 
 /** Curves into a node. Wires that part and meet again double the curves each time, so without this a small graph could
  *  have millions. */
-const MOST_CURVES = 100;
+export const MOST_CURVES = 100;
 /** Samples in the whole graph, counting what each node is given or what it gives, whichever is more: the one takes time,
  *  and the other room. This many take 160 MB, or twice that if they are all harmonics. */
 const MOST_SAMPLES = 20_000_000;

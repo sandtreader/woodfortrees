@@ -23,9 +23,9 @@ describe("the address for a graph", () => {
   it("says the same in one way only", () => {
     const cases = {
       "/rss//mean:12.9/": "rss/mean:12",
-      "rss/to:2011/from:1981": "rss/from:1981/to:2011",
       "rss/range:1981:2011": "rss/from:1981/to:2011",
-      "rss/from:1981/as:x/to:2011": "rss/from:1981/range::2011",
+      "rss/from:1981/as:x/to:2011": "rss/from:1981/to:2011",
+      "rss/from:/to": "rss/from/to",
       "rss/baseline:1981:": "rss/baseline:1981",
       "rss/baseline::": "rss/baseline",
       "rss/as:x/mean:12": "rss/mean:12",
@@ -92,7 +92,8 @@ describe("the address for a graph", () => {
 describe("a step's place in an address", () => {
   // These are in links that people have. Never change them: if one fails, it is the code that is wrong.
   const steps: Record<string, [Params, string]> = {
-    range: [{ from: "1979-06", to: "2011" }, "from:1979-06/to:2011"],
+    from: [{ time: "1979-06" }, "from:1979-06"],
+    to: [{ time: "2011" }, "to:2011"],
     last: [{ samples: 24 }, "last:24"],
     every: [{ samples: 6 }, "every:6"],
     scale: [{ factor: 0.2 }, "scale:0.2"],
@@ -166,7 +167,8 @@ describe("an address, read back", () => {
       ["test-signal", () => ({ shape: pick(["sine", "square"]), cycles: pick([1, 2.5]) })],
       ["mean", () => ({ samples: pick([3, 12]) })],
       ["offset", () => ({ amount: pick([0, -0.42]) })],
-      ["range", () => ({ from: pick(["", "2001", "2001-06"]), to: pick(["", "2004.5"]) })],
+      ["from", () => ({ time: pick(["", "2001", "2001-06"]) })],
+      ["to", () => ({ time: pick(["", "2004.5"]) })],
       ["baseline", () => ({ from: pick(["", "2001"]), to: pick(["", "2003"]) })],
       ["average", () => ({})],
       ["trend", () => ({})],

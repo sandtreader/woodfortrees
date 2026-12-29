@@ -11,10 +11,10 @@ const after = (...steps: [string, Params?][]) =>
 describe("legend", () => {
   it.each([
     [[], "GISTEMP"],
-    [[["range", { from: "1980" }], ["mean", { samples: 12 }]], "GISTEMP · from 1980 · mean 12"],
-    [[["range", { from: "1980", to: "2010" }]], "GISTEMP · 1980 to 2010"],
-    [[["range", { to: "2010" }], ["last", { samples: 120 }]], "GISTEMP · to 2010 · last 120"],
-    [[["range", {}], ["every", { samples: 12 }]], "GISTEMP · every 12"],
+    [[["from", { time: "1980" }], ["mean", { samples: 12 }]], "GISTEMP · from 1980 · mean 12"],
+    [[["from", { time: "1980" }], ["to", { time: "2010" }]], "GISTEMP · from 1980 · to 2010"],
+    [[["to", { time: "2010" }], ["last", { samples: 120 }]], "GISTEMP · to 2010 · last 120"],
+    [[["from", {}], ["to", { time: "" }], ["every", { samples: 12 }]], "GISTEMP · every 12"],
     [[["scale", { factor: 0.5 }], ["offset", { amount: -0.3 }]], "GISTEMP · × 0.5 · −0.3"],
     [[["offset", { amount: 0.3 }], ["detrend", { amount: 0.7 }]], "GISTEMP · +0.3 · detrend 0.7"],
     [[["baseline", { from: "1981", to: "2011" }]], "GISTEMP · baseline 1981 to 2011"],

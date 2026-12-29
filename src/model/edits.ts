@@ -135,7 +135,7 @@ export function move(positions: Map<string, Point>): Change {
 // Working out the change
 
 /** The change that makes one graph into the other. */
-function difference(before: PlacedGraph, after: PlacedGraph): Change | undefined {
+export function difference(before: PlacedGraph, after: PlacedGraph): Change | undefined {
   const old = new Map(Object.entries(toDocument(before).entities));
   const now = new Map(Object.entries(toDocument(after).entities));
   const changes: Change[] = [];
@@ -174,7 +174,7 @@ function newNode(type: string, position: Point): PlacedNode {
   return { id: crypto.randomUUID(), type, params: Object.fromEntries(params.map((p) => [p.name, p.default])), position };
 }
 
-function newWire(source: string, target: string, order: number, disabled?: boolean): GraphEdge {
+export function newWire(source: string, target: string, order: number, disabled?: boolean): GraphEdge {
   return { id: `${source}-${target}`, source, target, order, ...(disabled && { disabled }) };
 }
 
@@ -194,9 +194,9 @@ function withWiresInto(graph: PlacedGraph, target: string, wires: GraphEdge[]): 
   return { ...graph, edges: [...others, ...wires.map((e, order) => ({ ...e, order }))] };
 }
 
-/** This node and every one that feeds it, however far back. */
-function upstream({ edges }: PlacedGraph, id: string): Set<string> {
-  const found = new Set([id]);
+/** These nodes and every one that feeds them, however far back. */
+export function upstream({ edges }: PlacedGraph, ...ids: string[]): Set<string> {
+  const found = new Set(ids);
   // This goes on to those added on the way
   for (const target of found) for (const e of edges) if (e.target === target) found.add(e.source);
   return found;

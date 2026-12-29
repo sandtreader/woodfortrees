@@ -1,7 +1,4 @@
-import {
-  indexAt, modules, type Dataset, type Issue, type NodeResult, type ParamDefinition, type ParamValue,
-} from "../engine";
-import { issueText } from "../graph/text";
+import { modules, type Dataset, type NodeResult, type ParamDefinition, type ParamValue } from "../engine";
 import type { Catalogue } from "../model/catalogue";
 import { wiresInto, type PlacedGraph, type PlacedNode } from "../model/document";
 import { duplicate, remove, setParam } from "../model/edits";
@@ -9,9 +6,10 @@ import type { DocumentStore } from "../model/store";
 import { DatasetField } from "./DatasetField";
 import { ChoiceField, NumberField, TextField } from "./fields";
 import { Inputs } from "./Inputs";
+import { Issues } from "./Issues";
 import "./panels.css";
-import { ProblemMark } from "./ProblemMark";
 import { spanText } from "./span";
+import { isTime } from "./time";
 
 export interface InspectorProps {
   node: PlacedNode;
@@ -67,20 +65,6 @@ export function Inspector({ onSelect, ...props }: InspectorProps) {
   );
 }
 
-function Issues({ issues }: { issues: Issue[] }) {
-  if (!issues.length) return null;
-  return (
-    <ul className="issues">
-      {issues.map((issue, i) => (
-        <li key={i} className={issue.severity}>
-          {issue.severity !== "pending" && <ProblemMark severity={issue.severity} />}
-          <span>{issueText(issue)}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 interface ParamProps {
   param: ParamDefinition;
   value: ParamValue;
@@ -106,11 +90,4 @@ function Param({ param, value, inputs, catalogue, store, onChange }: ParamProps)
     case "dataset":
       return <DatasetField value={String(value)} catalogue={catalogue} onChange={onChange} />;
   }
-}
-
-/** Whether a time makes sense for any of the inputs, or for monthly data if there are none. It can be blank. */
-function isTime(text: string, inputs: Dataset[]): boolean {
-  if (!text) return true;
-  if (!inputs.length) return indexAt({ kind: "calendar", start: 0, step: 1 }, 1, text) !== undefined;
-  return inputs.some(({ axis, values }) => indexAt(axis, values.length, text) !== undefined);
 }

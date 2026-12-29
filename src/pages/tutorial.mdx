@@ -68,6 +68,11 @@ To change the dataset, click its node and choose another.
 
 If the nodes get into a tangle, **Tidy** puts them in order.
 
+If you would rather fill in a form, as on the old site, click **Old style**. Then each curve is a column, with its data at the
+top and its steps below. Choose a step in the last box to add it, or **-** to take one out. It's the same graph, so you can
+go to and fro: **Graphical** brings the nodes back. The one thing you can't do there is join several datasets into one with
+**Average**.
+
 <h2 id="several">Several curves</h2>
 
 A graph draws a curve for everything that is wired to it. A step also works on everything that is wired to *it*, one dataset
@@ -75,7 +80,7 @@ at a time, so there's no need to repeat it:
 
 <Graph path="gistemp,hadcrut5gl/from:1979/mean:12" caption="Two datasets that share the same steps." nodes />
 
-To add another dataset to these, select the Range, which is the first step, and click **Dataset** in the palette.
+To add another dataset to these, select **From**, which is the first step, and click **Dataset** in the palette.
 
 A node can also feed several others. Here the same data is drawn both raw and smoothed:
 
@@ -88,12 +93,13 @@ in its list. **Duplicate** copies a node with all its wires, to try the same thi
 
 | Module | What it keeps |
 |---|---|
-| **Range** | Everything from one time up to another. Leave either blank for no limit. |
+| **From** | Everything from a time onwards. |
+| **To** | Everything up to a time. Use it with From for a period in between. |
 | **Last** | The last so many samples, whenever you look. |
 | **Every** | One sample in every so many: 12 gives the same month each year. |
 
-A time can be a year such as `1979`, a month such as `1979-06`, or a day such as `1979-06-15`. The end is *not included*, so
-from 1981 to 2011 stops at the end of December 2010.
+A time can be a year such as `1979`, a month such as `1979-06`, or a day such as `1979-06-15`. The time that you give To
+is *not included*, so from 1981 to 2011 stops at the end of December 2010.
 
 - [Temperature since 2000](/plot/hadcrut5gl/from:2000)
 - [CO₂ from 1970 to the end of 1989](/plot/esrl-co2/from:1970/to:1990)

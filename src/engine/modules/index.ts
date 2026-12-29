@@ -1,7 +1,8 @@
 import type { ModuleDefinition } from "../types";
 import { datasetModule } from "./dataset";
 import { testSignalModule } from "./test-signal";
-import { rangeModule } from "./range";
+import { fromModule } from "./from";
+import { toModule } from "./to";
 import { lastModule } from "./last";
 import { everyModule } from "./every";
 import { scaleModule } from "./scale";
@@ -29,7 +30,8 @@ import { graphModule } from "./graph";
 export const modules: ModuleDefinition[] = [
   datasetModule,
   testSignalModule,
-  rangeModule,
+  fromModule,
+  toModule,
   lastModule,
   everyModule,
   scaleModule,

@@ -103,7 +103,7 @@ function flowWire(
     source,
     target,
     selected: selected.has(id),
-    ariaLabel: `Wire from ${titles.get(source)} to ${titles.get(target)}${isOff ? ", off" : ""}`,
+    ariaLabel: `Wire: ${titles.get(source)} into ${titles.get(target)}${isOff ? ", off" : ""}`,
     data: {
       isOff,
       isAlone: selected.size === 1 && selected.has(id),

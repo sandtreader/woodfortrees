@@ -15,7 +15,7 @@ describe("what a node says", () => {
     expect(text("offset", { amount: -0.42 })).toBe("Offset/−0.42");
     expect(text("scale", { factor: 0.5 })).toBe("Scale/× 0.5");
     expect(text("low-pass", { harmonic: 25 })).toBe("Low-pass/25");
-    expect(text("range", { from: "1979", to: "" })).toBe("Range/from 1979");
+    expect(text("from", { time: "1979" })).toBe("From/1979");
     expect(text("baseline", { from: "1981", to: "2011" })).toBe("Baseline/1981 to 2011");
     expect(text("test-signal", { shape: "sine", cycles: 10 })).toBe("Test signal/sine, 10");
     expect(text("test-signal", { shape: "noise", cycles: 10 })).toBe("Test signal/noise");
@@ -30,7 +30,7 @@ describe("what a node says", () => {
     for (const [type, name] of [["derivative", "Derivative"], ["fourier", "Fourier"], ["trend", "Linear trend"], ["graph", "Graph"]] as const) {
       expect(text(type)).toBe(`${name}/`);
     }
-    expect(text("range", { from: "", to: "" })).toBe("Range/");
+    expect(text("to", { time: "" })).toBe("To/");
   });
 
   it("uses the defaults for settings that are missing", () => {
