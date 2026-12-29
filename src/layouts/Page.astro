@@ -18,6 +18,11 @@ const { title, description = "Interactive graphs of climate and other time serie
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title ? `${title} · Wood for Trees` : "Wood for Trees"}</title>
+    {/* Safari on iPads only sends pointer events where something is listening, and doesn't notice React's listeners, which
+        are on an <astro-island> with no box. So this empty listener is deliberate. */}
+    <script is:inline>
+      document.addEventListener("touchstart", () => {}, { passive: true });
+    </script>
   </head>
   <body>
     <slot />

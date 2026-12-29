@@ -289,7 +289,8 @@ address looks no different from a new one.
   and dark. From the ninth curve they repeat with dashes; some of the old site's
   graphs have ten.
 - The pointer, a finger or the arrow keys read every curve's value at once. A
-  Table button shows the same numbers as text.
+  Table button shows the same numbers as text. Every page has an empty touch listener,
+  as without one Safari on iPads sends the chart no pointer events.
 - A line under the chart credits each provider and links to its terms.
 - The editor loads only when it is opened, so links to a graph stay light. `/plot/`
   with no graph opens it at once.
