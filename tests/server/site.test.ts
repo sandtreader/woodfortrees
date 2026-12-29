@@ -6,6 +6,11 @@ const site = process.env.SITE?.replace(/\/$/, "") ?? "";
 const get = (path: string, headers: Record<string, string> = {}) => fetch(site + path, { redirect: "manual", headers });
 /** Where a redirect goes, without this site's own name. */
 const target = (response: Response) => response.headers.get("location")?.replace(site, "");
+/** Addresses that have to come out of a redirect to another host just as they went in. */
+const exact = [
+  "/", "/notes", "/graph/wti", "/plot/gistemp,rss/from:1979/mean:12", "/plot/uah%2Fmean:12", "/plot/wti%20/%23%25", "/?a=b%2Fc&d",
+  `/plot/${"gistemp,".repeat(60)}rss/mean:12`,
+];
 
 describe.skipIf(!site)(`the server at ${site || "SITE"}`, () => {
   it.each(["/", "/tutorial/", "/notes/", "/references/", "/plot/"])("has %s, checked for changes at every visit", async (path) => {
@@ -103,10 +108,21 @@ describe.skipIf(!site)(`the server at ${site || "SITE"}`, () => {
   });
 
   it.runIf(site.startsWith("https:"))("moves everyone to https, at the same address", async () => {
-    const path = "/plot/gistemp,rss/from:1979/mean:12";
-    const response = await fetch(site.replace("https:", "http:") + path, { redirect: "manual" });
-    expect(response.status).toBe(301);
-    expect(target(response)).toBe(path);
+    for (const path of exact) {
+      const response = await fetch(site.replace("https:", "http:") + path, { redirect: "manual" });
+      expect(response.status, path).toBe(301);
+      expect(target(response), path).toBe(path);
+    }
+  });
+
+  it.runIf(site === "https://woodfortrees.org")("sends www to the same address without it, in one step", async () => {
+    for (const www of ["https://www.woodfortrees.org", "http://www.woodfortrees.org"]) {
+      for (const path of exact) {
+        const response = await fetch(www + path, { redirect: "manual" });
+        expect(response.status, www + path).toBe(301);
+        expect(response.headers.get("location"), www + path).toBe(site + path);
+      }
+    }
   });
 
   it.runIf(site.includes("//staging."))("stays out of search engines while it is only for testing", async () => {

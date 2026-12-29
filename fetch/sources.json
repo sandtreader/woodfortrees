@@ -4,7 +4,7 @@
       "group": "Global temperature",
       "description": "Mean of HadCRUT5, GISTEMP, RSS and UAH, each averaging zero over 1981-2010",
       "provider": "WoodForTrees",
-      "page": "https://www.woodfortrees.org/notes/#wti",
+      "page": "https://woodfortrees.org/notes/#wti",
       "unit": "°C"
     },
     "hadcrut5": {

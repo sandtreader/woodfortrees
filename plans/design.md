@@ -383,6 +383,7 @@ as they seldom change:
 - `staging.woodfortrees.org.conf` and `-le-ssl.conf` are the virtual hosts for
   staging, which also asks search engines to stay away.
 - `woodfortrees.org.conf` and `-le-ssl.conf` are the same for the live site.
+  `www` redirects to the plain name.
 - `woodfortrees-fetch.cron` runs the fetcher every night at 4:20. It sends mail only if
   something is wrong.
 

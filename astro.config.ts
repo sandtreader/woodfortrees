@@ -4,7 +4,7 @@ import { defineConfig } from "astro/config";
 import { serveLikeApache } from "./scripts/dev-server";
 
 export default defineConfig({
-  site: "https://www.woodfortrees.org",
+  site: "https://woodfortrees.org",
   integrations: [react(), mdx(), serveLikeApache()],
   trailingSlash: "ignore",
   // Otherwise the space at the end of a line is lost, and words run into the link after them
